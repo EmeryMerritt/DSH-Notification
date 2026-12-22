@@ -1,0 +1,62 @@
+{
+  "name": "dsh-notification",
+  "version": "1.0.0",
+  "description": "Windows desktop completion and confirmation notifications for DeepSeek Harness, with a custom three-mode sound system and native settings panel.",
+  "type": "module",
+  "main": "./index.js",
+  "license": "SEE LICENSE IN LICENSE",
+  "author": "DSH Notification contributors",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "windows-notification",
+    "toast",
+    "sound"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./assets/notification-fish-256.png",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "src",
+    "scripts",
+    "assets",
+    "locale/*.json",
+    "docs",
+    "README.md",
+    "DEVELOPMENT.md",
+    "TESTING.md",
+    "TEST_REPORT.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-plugin-manager"
+      ]
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.4",
+    "node": ">=22.19.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:native": "node test/native.integration.mjs",
+    "pack:check": "node test/pack-check.mjs"
+  }
+}

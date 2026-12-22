@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH Notification",
+    "description": "Get a native Windows reminder when a DSH turn completes or a real prompt is waiting for your confirmation, even while DSH is in the background or minimized. Open DSH Notification from the left sidebar or the plugin's configuration page to switch completion/confirmation reminders, choose Windows default, a referenced local MP3/WAV, or silent mode, preview and set volume, pick the character or generic icon, and send a test notification. Settings persist on this computer; no audio is bundled or uploaded. Requires DSH Desktop on Windows. Turning the plugin off removes its listeners and stops reminders."
+  }
+}

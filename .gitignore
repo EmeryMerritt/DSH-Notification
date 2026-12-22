@@ -1,0 +1,14 @@
+# Local runtime data, generated fixtures, packages, and tool caches never enter git.
+node_modules/
+data/
+release/
+dist/
+*.tgz
+*.tmp
+*.wav
+*.mp3
+*.log
+.DS_Store
+Thumbs.db
+__pycache__/
+.pytest_cache/
