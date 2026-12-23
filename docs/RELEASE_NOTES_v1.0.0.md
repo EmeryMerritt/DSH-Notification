@@ -11,16 +11,16 @@ DSH Notification 是适用于 **DSH Desktop 0.3.0-rc.4（Windows）** 的独立�
 在 DSH Desktop 0.3.0-rc.4 的 **Plugins → Add plugin** 输入：
 
 ```text
-github:<GITHUB_OWNER>/DSH-Notification#<FULL_COMMIT_SHA>
+github:<GITHUB_OWNER>/DSH-Notification#fcb1ec7e9cb33cc064ca6baf8983b358a77afca7
 ```
 
 或：
 
 ```text
-git+https://github.com/<GITHUB_OWNER>/DSH-Notification.git#<FULL_COMMIT_SHA>
+git+https://github.com/<GITHUB_OWNER>/DSH-Notification.git#fcb1ec7e9cb33cc064ca6baf8983b358a77afca7
 ```
 
-`<GITHUB_OWNER>` 是实际托管仓库的 GitHub 账号，`<FULL_COMMIT_SHA>` 是本次 `v1.0.0` 的完整 40 位提交哈希（见仓库 [README](../README.md#版本与提交) 或 Release 页）。固定 SHA 可避免分支/标签移动造成版本漂移。当前构建机没有可用的 GitHub CLI 认证，因此仓库与 Release 地址尚未发布；发布后由仓库所有者替换占位符。
+`<GITHUB_OWNER>` 是实际托管仓库的 GitHub 账号；`fcb1ec7e9cb33cc064ca6baf8983b358a77afca7` 是本次 `v1.0.0` 的完整 40 位运行时提交哈希（见仓库 [README](../README.md#版本与提交) 或 Release 页）。固定 SHA 可避免分支/标签移动造成版本漂移。当前构建机没有可用的 GitHub CLI 认证，因此仓库与 Release 地址尚未发布；发布后由仓库所有者替换账号占位符。
 
 ### Tarball
 
@@ -50,7 +50,7 @@ git+https://github.com/<GITHUB_OWNER>/DSH-Notification.git#<FULL_COMMIT_SHA>
 - 真实 DSH Cordis 运行时集成：通过。
 - 真实 Windows 原生集成：WAV、MP3、音量回读、常驻 WinRT worker、中文 Toast、自定义图标、静音标志、真实损坏 MP3 回退默认音。
 - 真实 DSH 对话轮次：默认音、自定义 WAV、恢复默认音均产生 `toast:"shown"`；禁用插件期间无新增通知。
-- 安装验证：本地目录安装与 `.tgz` 独立安装的实际结果见 [TEST_REPORT.md](../TEST_REPORT.md)。
+- 安装验证：本地目录重新安装产生真实完成通知；`.tgz` 已由插件管理器安装为 profile 独立副本，并在全新隔离 DSH profile/进程中以安装副本成功启动 worker、加载角色图标、试听自定义 WAV 并发出真实通知。实际结果与 HMR 缓存说明见 [TEST_REPORT.md](../TEST_REPORT.md)。
 
 ## 已知边界
 

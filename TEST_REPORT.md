@@ -97,7 +97,7 @@ PASS native integration: real WinRT Toast, persistent worker, WAV, MP3, custom/d
 实际输出：
 
 ```text
-PASS pack check: dsh-notification@1.0.0, 29 packed files, no audio/personal paths/runtime data
+PASS pack check: dsh-notification@1.0.0, 30 packed files, no audio/personal paths/runtime data
 ```
 
 检查项：清单/导出/engines；必需运行时与文档文件；`./icon` ≤ 256 KiB 且为有效 RGBA PNG；原图 SHA-256 保持 `b9118623808e62cde81ecd52fcb1b4156ef9b892a731c70433c66cc6098875c6`；无 `.mp3/.wav` 等音频、无密钥文件、无用户主目录绝对路径或账号标识；npm 实际 `--dry-run --json` 打包清单不含 `test/`、`data/` 或允许范围外文件。
@@ -142,7 +142,7 @@ PASS pack check: dsh-notification@1.0.0, 29 packed files, no audio/personal path
 
 | # | 测试项 | 状态 | 依据与边界 |
 | --- | --- | --- | --- |
-| 1 | DSH 正常完成一轮，是否出现通知 | **通过（运行记录/平台级）** | 真实 Host 诊断两条 `turn/toast:"shown"`，Windows 平台时间更新；未截图 Toast 像素。 |
+| 1 | DSH 正常完成一轮，是否出现通知 | **通过（运行记录/平台级）** | 真实 Host 诊断多条 `turn/toast:"shown"`（默认音、自定义 WAV、恢复默认；后续还有本地目录重装验证），Windows 平台时间更新；未截图 Toast 像素。 |
 | 2 | DSH 进入后台/最小化完成一轮 | **未直接实测** | WinRT Toast 不依赖浏览器/DOM/窗口焦点；真实完成事件已触发 OS 平台通知。未把“后台/最小化”的窗口状态作为已观测事实。 |
 | 3 | DSH 需要用户确认时出现通知 | **部分通过：真实事件层通过；实机审批卡片端到端未验证** | 真实 Cordis 运行时集成验证 `approval/request`、`user-questions/request` 的 prepend/next/去重/释放；真实审批卡片未触发（策略 `never`，未修改用户设置）。 |
 | 4 | 同一轮只通知一次 | **通过** | 单元测试重复同轮/旧轮不新增；真实运行每轮仅有一条诊断，无重复。 |
@@ -181,4 +181,108 @@ PASS pack check: dsh-notification@1.0.0, 29 packed files, no audio/personal path
 
 - 插件版本：`1.0.0`；许可证：代码与通用铃铛 MIT，角色美术素材另行保留（见 `LICENSE`）。
 - 角色原图：`assets/notification-fish.png`，1254×1254，RGBA，SHA-256 `b9118623808e62cde81ecd52fcb1b4156ef9b892a731c70433c66cc6098875c6`。
-- 可安装包：`release/dsh-notification-1.0.0.tgz`，29 个文件（打包清单由 `test/pack-check.mjs` 验证）。为避免文件内容与压缩包哈希自引用，校验值与大小仅记录在未提交的 `release/SHA256SUMS.txt` 及最终交付信息中。
+- 可安装包：`dist/dsh-notification-1.0.0.tgz`，30 个文件（正式 `npm run build` 与 `test/pack-check.mjs` 验证）。为避免文件内容与压缩包哈希自引用，校验值与大小记录在未提交的 `dist/SHA256SUMS.txt`、`dist/build-manifest.json` 及最终交付信息中。
+
+## 8. 正式打包与第三方安装验证（2026-12-23）
+
+### 8.1 正式构建
+
+`package.json` 无 `dependencies` / `devDependencies` / `peerDependencies`；新增 `scripts.build = "node tools/build.mjs"`。Host 为原生 ESM，`client.js` 为已构建的 DSH Client 模块（`window.__ModuleLoader__.load`），不引入打包器、转译器或全局依赖。正式构建 `npm run build` 实际通过 **12 个验证组**：
+
+1. `package.json` 元数据与 `engines.dsh ^0.3.0-rc.4`、exports、`dsh.bundle.patch`、`dsh.client` 与无运行时依赖；
+2. 30 个源码/运行时/文档/资源文件齐全；
+3. 12 个运行时/构建 JS 模块通过 `node --check`；
+4. 动态导入 Host `index.js` 验证 `apply` / `inject:['webServer']`；验证配置三模式、WAV/MP3 识别与 `/state /config /preview /preview/stop /test` 音效接口；
+5. 预构建 Client 在独立 VM 加载器中成功注册模块并返回 `inject:['locale','slots']`，包含 `sidebar.panellist`、`main`、`plugins.row.config`；
+6. `cordis.patch.yml` 静态单行插入；
+7. 角色原图 SHA-256 不变，256/128/64 RGBA 副本正确，原创铃铛为 RGBA，`./icon` ≤ 256 KiB；
+8. 英/中 locale 元数据；
+9. Windows PowerShell 5.1 语法解析两个 helper 脚本；
+10. `test/pack-check.mjs` 隐私与 dry-run 清单检查；
+11. `npm pack --ignore-scripts --json` 生成 `dist/dsh-notification-1.0.0.tgz`，校验运行时文件齐全且没有 `node_modules`、测试夹具、音频、密钥、临时文件或绝对归档路径；
+12. 解包到隔离临时目录后对包内 Host/Client 做语法检查并确认无 `test/`、`node_modules/`，角色原图在包内。构建结束自动删除解包临时目录。
+
+`dist/` 另有 `SHA256SUMS.txt` 与 `build-manifest.json`。最终包哈希/大小见最终交付信息（不在包内自引用）。旧的 `release/` 已移除。
+
+### 8.2 验证 A：本地目录重新安装
+
+先用插件管理器 Remove bundle（结果 `stage:"remove", changed:true, application:"applied"`，pnpm 依赖移除）；确认 worker 停止、sidebar 占用者消失。随后执行：
+
+```text
+plugin_manager install_bundle target = I:\LIFECRAFT\plugin\DSH-Notification
+→ stage:"enable", target:"dsh-notification", enabled:true, changed:true, application:"applied",
+  bundle:"dsh-notification", version:"1.0.0", warnings:[]
+```
+
+核对：
+
+- profile 依赖为 `link:I:/LIFECRAFT/plugin/DSH-Notification`，`node_modules/dsh-notification` 为指向项目目录的 Junction；
+- 新常驻 worker PID **16420**，命令行脚本和 `IconUri` 路径均在项目源码目录；
+- 实时 `cordis_inspect` 确认 `main`（key `dsh-notification`）与 `sidebar.panellist`（id `dsh-notification`, order 40）占用者 `active:true`；此前 `plugins.row.config` 也保持活跃。
+- 结束验证轮次后，诊断记录从 6 条增至 **7 条**，第 7 条为：
+
+  ```json
+  {"time":1797993820811,"kind":"turn","ok":true,"toast":"shown","reason":null,"soundMode":"default","soundPlayed":false,"fallback":false,"fallbackReason":null}
+  ```
+
+  换算本地时间 `2026-12-23 10:43:40.811`；Windows 通知平台 `LastNotificationAddedTime` 换算为 `2026-12-23 10:43:40.818`，worker 仍为 PID 16420。**本地目录安装加载、侧栏/主面板入口、原生通知与图标资源来源验证通过。**
+
+### 8.3 验证 B：Tarball 独立安装
+
+安装目标：`I:\LIFECRAFT\plugin\DSH-Notification\dist\dsh-notification-1.0.0.tgz`（构建脚本生成）。使用 DSH Desktop 0.3.0-rc.4 的插件管理器正规流程，不使用 `pnpm add` 手改 profile：
+
+```text
+plugin_manager install_bundle target = I:\...\dist\dsh-notification-1.0.0.tgz
+→ stage:"enable", target:"dsh-notification", enabled:true, changed:true, application:"applied",
+  bundle:"dsh-notification", version:"1.0.0", warnings:[]
+  pnpm: dependencies + dsh-notification 1.0.0
+```
+
+**当前 Desktop profile 的安装来源与副本：**
+
+- `%USERPROFILE%\.dsh\profiles\desktop\package.json` 的依赖从 `link:I:/LIFECRAFT/plugin/DSH-Notification` 变成 `file:I:/LIFECRAFT/plugin/DSH-Notification/dist/dsh-notification-1.0.0.tgz`，bundle 选择包含 `dsh-notification`。
+- profile 的 `node_modules/dsh-notification` 是**真实目录副本**（`LinkType` 为空，不再是指向源码目录的 Junction）。`fsutil hardlink list` 显示其 `index.js` 只链接到 pnpm store，而项目源码的 `index.js` 是另一个独立文件；两者字节相同，安装副本中无 `test/`、`tools/`，`client.js` SHA-256 与同版本打包源码一致。
+- 安装后实时 `cordis_inspect` 的 `sidebar.panellist`、`main` 占用者仍为 `active:true`（`dsh-notification`）；`plugins.row.config` 仍在注册表内。
+- 说明（DSH 0.3.0-rc.4 的 HMR 行为）：当前已经运行中的 Desktop Host 从 link 安装切换到相同内容 tarball 后，`import.meta.url` 解析的旧项目路径模块被保留在 HMR 模块缓存中，当前进程的新 worker PID 3600 命令行仍指向源码目录的 helper；但 profile 中的依赖/文件和后续启动路径已是 tarball 副本。为避免把缓存行为误当作独立安装，另起**全新的隔离 DSH_HOME/profile 进程**进行了下述验证。
+
+**全新隔离 profile 的独立加载、资源、音效接口与真实通知：**
+
+1. 设置全新的 `DSH_HOME=I:\LIFECRAFT\data\dsh-notification\test-tmp\fresh-dsh-home`（不接触当前 Desktop profile 的模块缓存与配置），使用安装自带的 pnpm shim（仅用于测试），执行 DSH CLI：`dsh plugin --profile web add I:\...\dist\dsh-notification-1.0.0.tgz`。
+   - 退出码 0；fresh profile `dependencies["dsh-notification"] = "file:I:/.../dsh-notification-1.0.0.tgz"`，`dsh.profile.bundles` 包含 `dsh-notification`。
+   - 安装副本位于 `...fresh-dsh-home\profiles\web\node_modules\dsh-notification`，是真实目录（非 Junction），无 `test/`。
+2. 启动这个隔离 profile 的全新 DSH Web Host（绑定 `127.0.0.1` 随机端口、`--no-open`，与当前会话 Desktop Host 分离）。启动后观察到新常驻 worker **PID 28572**：
+
+   ```text
+   ...\fresh-dsh-home\profiles\web\node_modules\dsh-notification\scripts\notification-worker.ps1
+   -IconPath ...\fresh-dsh-home\profiles\web\node_modules\dsh-notification\assets\notification-fish-256.png
+   ```
+
+   脚本与图标均来自 tarball 安装副本，证明全新 Host 直接运行 `.tgz` 包而不依赖项目源码。
+3. 通过该隔离 Web Host 的真实 HTTP 入口与 DSH 认证校验插件 API（使用其临时测试 token 仅在本机脚本内建立会话，未打印或保存 token）：
+
+   ```json
+   {
+     "ok": true,
+     "version": "1.0.0",
+     "worker": "ready",
+     "permission": "enabled",
+     "iconBytes": 96060,
+     "iconSha256Matches": true,
+     "preview": { "ok": true, "format": "wav", "volume": 31, "durationMs": 450 },
+     "testEntry": {
+       "kind": "test", "ok": true, "toast": "shown", "soundMode": "custom",
+       "soundPlayed": true, "fallback": false
+     },
+     "resetDefault": true
+   }
+   ```
+
+   - `GET /api/dsh-notification/state` 确认 Host 为 1.0.0、worker ready、系统通知 Enabled。
+   - `GET /api/dsh-notification/assets/notification-fish-256.png` 返回 96,060 字节 PNG，SHA-256 与包内/项目角色图标一致。
+   - 用自生成的 0.45 秒正弦 WAV（位于临时目录、未进入包或仓库）调用 `POST /config` 切换到 custom（音量 31），`POST /preview` 成功返回 `format:"wav", volume:31, durationMs:450`，`POST /preview/stop` 成功；`POST /test` 产生一条真实测试 Toast 且 `soundPlayed:true`，随后 `POST /config` 恢复默认设置。
+   - 这条通知写入共享诊断文件成为第 8 条（本地时间 2026-12-23 10:48:09.965）：`{"kind":"test","ok":true,"toast":"shown","soundMode":"custom","soundPlayed":true,"fallback":false,...}`。它由隔离 profile 的安装副本发出，是 **tarball 独立安装的自定义音效与通知端到端证据**。
+4. 验证完毕已终止隔离测试 Web 实例及其 worker（仅终止自己启动的测试进程），并清理隔离 `DSH_HOME`、测试 WAV、测试日志与 pnpm 临时 store；当前 Desktop profile 保留正规安装的 tarball 副本。
+
+**B 结论：** DSH 0.3.0-rc.4 的插件管理器支持以 `.tgz` 作为安装目标；全新 profile/进程实际从安装副本加载 Host、启动角色图标 worker、提供受认证的配置/试听/测试接口并发送自定义音效通知。当前运行中的 Desktop 进程因 HMR 保留 link 时代模块 URL，下次重启 DSH 即按 profile 中的 tarball 副本加载（隔离进程已先行证明该路径有效）。
+
+最终在报告/README 等文档更新后重建的 tarball，其 22 个运行时文件（Host/Client、patch、package.json、src、scripts、assets、locale）已再次逐文件比对 B 步骤中独立安装并实测的副本：SHA-256 全部一致、差异 0；仅说明类 Markdown 文档不同，不影响验证结论。最终压缩包的完整 SHA-256 与字节数记录在未提交的 `dist/SHA256SUMS.txt`、`dist/build-manifest.json` 与最终交付信息中。

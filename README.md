@@ -56,18 +56,18 @@
 2. 输入固定到完整提交的 Git 地址（**使用下方完整 40 位 commit SHA，不要用会移动的 `main` 或 `v1.0.0` 标签**）：
 
    ```text
-   github:<GITHUB_OWNER>/DSH-Notification#<FULL_COMMIT_SHA>
+   github:<GITHUB_OWNER>/DSH-Notification#fcb1ec7e9cb33cc064ca6baf8983b358a77afca7
    ```
 
    或等价的 HTTPS Git 地址：
 
    ```text
-   git+https://github.com/<GITHUB_OWNER>/DSH-Notification.git#<FULL_COMMIT_SHA>
+   git+https://github.com/<GITHUB_OWNER>/DSH-Notification.git#fcb1ec7e9cb33cc064ca6baf8983b358a77afca7
    ```
 
 3. 等待安装完成并确认 **DSH Notification** 处于启用状态。DSH 0.3.0-rc.4 的插件管理器支持 Git 依赖并按完整 commit 固定；本插件没有安装脚本或运行时依赖，不需要在插件仓库运行构建命令。
 
-> 发布就绪状态：完整 v1.0.0 提交 SHA 记录在 [版本与提交](#版本与提交) 与 [GitHub Release 发布说明](docs/RELEASE_NOTES_v1.0.0.md)。由于当前构建机没有可用的 GitHub CLI 登录，`<GITHUB_OWNER>` 尚未替换为实际仓库账号，也没有可下载的 GitHub Release URL；不要把示例地址当作已上线的仓库。
+> 发布就绪状态：上面固定的是完整 40 位 v1.0.0 运行时提交 `fcb1ec7e9cb33cc064ca6baf8983b358a77afca7`，记录在 [版本与提交](#版本与提交) 与 [GitHub Release 发布说明](docs/RELEASE_NOTES_v1.0.0.md)。由于当前构建机没有可用的 GitHub CLI 登录，`<GITHUB_OWNER>` 尚未替换为实际仓库账号，也没有可下载的 GitHub Release URL；不要把示例地址当作已上线的仓库。
 
 ### 方式 B：Tarball 直接安装（不接触源码）
 
@@ -77,7 +77,7 @@
 dsh-notification-1.0.0.tgz
 ```
 
-在 DSH Desktop 中打开 **Plugins → Add plugin**，输入该 `.tgz` 的本机绝对路径。DSH 0.3.0-rc.4 的插件安装器支持 tarball 目标；本版本会在 [TEST_REPORT.md](TEST_REPORT.md) 记录实际 `.tgz` 独立安装结果。如果使用远程附件，也可以填写可直接下载该 `.tgz` 的 HTTPS 地址：
+在 DSH Desktop 中打开 **Plugins → Add plugin**，输入该 `.tgz` 的本机绝对路径。DSH 0.3.0-rc.4 的插件安装器支持 tarball 目标；本版本已实际验证：当前 Desktop profile 成功安装为独立目录副本，并在全新隔离 profile/进程中从安装副本加载 Host、worker、图标资源与自定义音效 API，详见 [TEST_REPORT.md](TEST_REPORT.md)。如果使用远程附件，也可以填写可直接下载该 `.tgz` 的 HTTPS 地址：
 
 ```text
 https://github.com/<GITHUB_OWNER>/DSH-Notification/releases/download/v1.0.0/dsh-notification-1.0.0.tgz
@@ -211,6 +211,6 @@ gh release create v1.0.0 dist/dsh-notification-1.0.0.tgz --title "DSH Notificati
 ## 版本与提交
 
 - 版本：`1.0.0`（`package.json` / `CHANGELOG.md` / Git tag `v1.0.0`）。
-- GitHub 固定提交安装所引用的完整提交 SHA：`<FULL_COMMIT_SHA>`。
+- GitHub 固定提交安装所引用的完整提交 SHA：`fcb1ec7e9cb33cc064ca6baf8983b358a77afca7`。
 
-> `<GITHUB_OWNER>` 与 `<FULL_COMMIT_SHA>` 在真正完成 GitHub 发布时由仓库所有者替换为该账号和公开提交哈希；在未认证的构建环境中不会伪造一个可点击但不存在的 Release 链接。
+> `<GITHUB_OWNER>` 在真正完成 GitHub 发布时由仓库所有者替换为实际账号；在未认证的构建环境中不会伪造一个可点击但不存在的 Release 链接。
