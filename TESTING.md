@@ -5,6 +5,7 @@
 ```powershell
 cd I:\LIFECRAFT\plugin\DSH-Notification
 $env:DSH_NOTIFICATION_TEST_ROOT = 'I:\LIFECRAFT\data\dsh-notification\test-tmp'
+npm run build
 node --test test/*.test.mjs
 node test/pack-check.mjs
 ```
@@ -33,7 +34,7 @@ node test/native.integration.mjs
 - 在临时目录用 Node 生成一段 0.55 秒正弦波 WAV（代码生成，不随仓库分发），验证文件头、路径错误与格式错误；
 - 通过真实的 `scripts/audio-player.ps1` 播放 WAV，并读取回 `MediaPlayer.Volume`；若提供 `DSH_NOTIFICATION_TEST_MP3`，再验证 MP3 解码与音量；
 - 启动真实的常驻 WinRT helper，确认 `ToastNotifier.Setting = Enabled`，发送带角色图标的静音中文 Toast 与无图标的默认音中文 Toast，并断言每次响应、Tag 与同一个 worker PID；同时确认 `HKCU\Software\Classes\AppUserModelId\DSH.Notification` 存在；
-- 用真实的 worker + 音效播放器 + 管理器发送一条自定义音效通知和一条路径失效后的默认音回退通知，并检查诊断文件不含路径/正文。
+- 用真实的 worker + 音效播放器 + 管理器发送自定义音效通知、路径失效后的默认音回退通知，以及“帧头合法但解码损坏的 MP3”回退通知（`AUDIO_DECODE_FAILED`），并检查诊断文件不含路径/正文。
 
 未设置 MP3 环境变量时，MP3 播放子项会明确输出 `SKIP`；不会用假音频或伪造通过替代。
 
@@ -47,6 +48,15 @@ node test/native.integration.mjs
 6. 用需要确认的操作或 `ask_user_question` 触发等待卡片：应收到 `DSH · 等待确认`；普通回复里带问句不应触发该通知。
 7. 退出并重新打开 DSH，确认设置保持；在 Plugins 中禁用插件后完成一轮，确认不再有通知。
 8. 可选：在 Windows 通知设置中关闭 `DSH Notification`，面板应显示权限警告，测试按钮应报告失败而不是显示成功。
+
+## 两种安装验证
+
+正式分发的安装验证必须分开进行并留下输出：
+
+- **A：本地目录安装**：通过 DSH 插件管理器移除已有 bundle 后，安装项目目录；确认已加载、侧栏/主面板/配置页占用者活跃、worker 路径在源码目录，并验证真实完成通知。
+- **B：Tarball 独立安装**：再次移除后，以 `dist/dsh-notification-1.0.0.tgz` 为安装目标；确认 profile 中安装的是复制后的独立包（非指向源码目录的 junction），worker 实际执行该安装副本中的脚本，再验证已加载、槽位、图标和真实完成通知。
+
+本版本的实际安装输出与验证结果见 [TEST_REPORT.md](TEST_REPORT.md)；若某一步受环境限制，应在该报告中明确标注，而不是用源码目录运行结果替代 tarball 安装结果。
 
 ## 截图与可见性限制
 

@@ -55,6 +55,7 @@
     "node": ">=22.19.0"
   },
   "scripts": {
+    "build": "node tools/build.mjs",
     "test": "node --test test/*.test.mjs",
     "test:native": "node test/native.integration.mjs",
     "pack:check": "node test/pack-check.mjs"

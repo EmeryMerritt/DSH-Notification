@@ -1,7 +1,6 @@
 # Local runtime data, generated fixtures, packages, and tool caches never enter git.
 node_modules/
 data/
-release/
 dist/
 *.tgz
 *.tmp

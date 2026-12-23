@@ -201,6 +201,7 @@ DSH-Notification/
 
 ```powershell
 cd I:\LIFECRAFT\plugin\DSH-Notification
+npm run build
 node --test test/*.test.mjs
 $env:DSH_NOTIFICATION_TEST_ROOT = 'I:\LIFECRAFT\data\dsh-notification\test-tmp'
 $env:DSH_NOTIFICATION_TEST_MP3 = 'I:\LIFECRAFT\data\dsh-notification\test-media\tone-test.mp3'
@@ -215,26 +216,31 @@ node test/pack-check.mjs
 
 ## 8. 发布
 
-1. 运行测试和 `node test/pack-check.mjs`。
+1. 运行单元测试、原生集成测试和正式构建：`node --test test/*.test.mjs`、`node test/native.integration.mjs`、`npm run build`。构建脚本会执行清单/入口/预构建 Client/patch/PNG/音频接口/PowerShell helper 验证、`test/pack-check.mjs`、`npm pack` 与解包烟测。
 2. 确认没有 `*.wav` / `*.mp3` / `data/` / 密钥 / 个人用户名路径进入 `git status`。
-3. 打包（不提交 `release/`）：
+3. 正式产物输出到不提交 Git 的 `dist/`：
 
    ```powershell
-   npm pack --pack-destination release
+   npm run build
+   # dist/dsh-notification-1.0.0.tgz
+   # dist/SHA256SUMS.txt
+   # dist/build-manifest.json
    ```
 
-4. 初始化并提交：
+4. 提交并创建本地 tag（若尚无仓库先 `git init -b main`）：
 
    ```powershell
-   git init -b main
    git add .
-   git commit -m "release: DSH Notification v1.0.0"
+   git commit -m "release: DSH Notification v1.0.0 packaging"
+   git tag -a v1.0.0 -m "DSH Notification v1.0.0"
    ```
 
-5. 如 `gh auth status` 可用：
+5. 如 `gh auth status` 已认证，按实际 GitHub 所有者创建公开仓库并上传 Release 附件：
 
    ```powershell
-   gh repo create DSH-Notification --public --source . --remote origin --push
+   gh repo create <GITHUB_OWNER>/DSH-Notification --public --source . --remote origin --push
+   git push origin v1.0.0
+   gh release create v1.0.0 dist/dsh-notification-1.0.0.tgz --title "DSH Notification v1.0.0" --notes-file docs/RELEASE_NOTES_v1.0.0.md
    ```
 
    若 `gh` 不存在/未登录，不创建远程、不编造地址；本地仓库保持可直接发布。v1.0.0 的本机状态记录在 [TEST_REPORT.md](TEST_REPORT.md)。

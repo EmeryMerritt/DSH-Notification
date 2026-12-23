@@ -13,11 +13,20 @@
 - **自定义角色图标**：通知与设置面板均使用本次提供的蓝发鲸鱼女仆 PNG 作为品牌图标。角色原图保持原样，仅生成保留透明背景的 256 / 128 / 64 px 缩放副本。
 - **三种音效模式**：
   1. `Windows 默认通知音`：不启动自定义播放器，Toast 播放系统默认音。
-  2. `自定义音效`：填写本地 **MP3 / WAV** 完整路径；Toast 静音，由插件自己的 WPF 音频播放器独立播放，避免系统音与自定义音重叠。支持试听、0–100% 音量、恢复默认、清除引用；路径无效、文件被删除或解码失败时自动回退 Windows 默认通知音。
+  2. `自定义音效`：填写本地 **MP3 / WAV** 完整路径；Toast 静音，由插件自己的 WPF 音频播放器独立播放，避免系统音与自定义音重叠。支持试听/停止、0–100% 音量、恢复默认、清除引用；路径无效、文件被删除或解码失败时自动回退 Windows 默认通知音。
   3. `静音模式`：只显示视觉通知，不播放任何声音。
 - **设置面板**：左侧栏 `DSH Notification` 入口 + 插件页配置入口。包含总开关、完成通知开关、确认通知开关、三模式音效、路径填写/应用/试听/恢复/清除、音量滑块、显示通知图标、使用“大肥鱼”角色图标、测试按钮、系统通知权限提示与保存状态。
 - **健壮性**：同轮去重、确认请求去重、快速连续多轮、路径缺失、格式错误、解码失败、通知服务不可用、系统通知权限关闭、配置损坏恢复、原子写入、插件卸载/禁用清理进程和监听器。通知或音频失败不会抛出到 DSH 主流程。
-- **本地数据**：配置、诊断与任何测试音频都不写入 DSH 核心、其他插件或公开仓库。设置和诊断只包含最少信息；诊断不记录标题、正文、音频路径、会话标识或错误堆栈。
+- **本地数据**：配置、诊断和任何测试音频都不写入 DSH 核心、其他插件或公开仓库。设置和诊断只包含最少信息；诊断不记录标题、正文、音频路径、会话标识或错误堆栈。
+
+## 支持版本
+
+| 项目 | 支持范围 |
+| --- | --- |
+| DSH | **DSH Desktop 0.3.0-rc.4**（Windows）是 v1.0.0 的构建与实测目标；`package.json#engines.dsh` 为 `^0.3.0-rc.4` |
+| 操作系统 | Windows 10/11；通知与自定义音效依赖 Windows PowerShell 5.1、WinRT Toast 与 WPF MediaPlayer |
+| 其他 DSH 版本 / macOS / Linux | 未在 v1.0.0 实测；其他平台会显示通知服务不可用，不使用伪造通知 |
+| 运行时 npm 依赖 | **无**；无需 `npm install`、无需编译、无需额外播放器 |
 
 ## 自定义提醒音效（重点说明）
 
@@ -28,31 +37,61 @@
 1. 准备一个你有权使用的本地 `.wav` 或 `.mp3` 文件（可以是自己录制的、购买的、明确开放授权的，或你有其他合法使用权的）。
 2. 打开左侧栏 **DSH Notification**，在「提醒音效」中选择 **自定义音效**。
 3. 在「本地音频文件路径」中填写**带盘符的完整路径**，例如 `D:\Sounds\my-approved-reminder.mp3`，然后点击 **应用路径** 或按 Enter。
-4. 点击 **试听** 检查效果，拖动 **音量** 滑块调整到合适大小（0% 为无声，100% 为播放器最大音量）。试听使用当前草稿路径与音量。
+4. 点击 **试听** 检查效果，拖动 **音量** 滑块调整到合适大小（0% 为无声，100% 为播放器最大音量）。试听使用当前草稿路径与已保存/实时保存的音量；修改路径、音量或模式会停止仍在播放的旧试听。
 5. 点击 **发送测试通知** 检查完整流程；或直接等下一次对话完成/等待确认。
 
 路径建议指向你长期保留的合法文件位置。插件不会把音频复制到自己的目录，也不会将路径或音频上传到网络。清除引用或删除原文件后，下一条提醒会使用 Windows 默认通知音；若当前设置为自定义但路径不可用，面板会明确显示“已自动回退”。
 
 ## 安装
 
-### 方式 A：DSH Desktop 界面（推荐给普通用户）
+插件通过 DSH 插件管理器（Bundle 机制）安装，不修改 DSH 核心源码。安装完成后打开或刷新 DSH，侧栏会出现带角色头像的 **DSH Notification**；配置也可从插件详情中 `dsh-notification` 行的配置按钮进入。
 
-1. 将本仓库放到本地目录（也可以从发布的 Release 下载压缩包后解压）。目录须包含 `package.json`。
-2. 打开 DSH Desktop → **Plugins（插件）** → **Add plugin（添加插件）** → 选择本地插件文件夹。
-3. 确认出现 **DSH Notification** 并启用；刷新/重开页面后，左侧栏底部区域会出现带角色图标的 **DSH Notification** 入口。
-4. 需要从插件详情配置时，打开该插件的详情页，在 `dsh-notification` 行点击配置按钮。
+### 方式 A：GitHub 固定提交安装（推荐给其他 DSH 用户）
 
-### 方式 B：可安装包
+仓库地址：`https://github.com/<GITHUB_OWNER>/DSH-Notification`（`<GITHUB_OWNER>` 是托管仓库的 GitHub 用户名；本机没有可用的 GitHub CLI 认证，因此未创建远程仓库，安装前请使用实际托管账号替换它）。
 
-发布产物是一个标准 npm 包结构。在开发环境可直接把仓库目录或解包后的目录作为本地插件添加；安装脚本、全局依赖和构建步骤都不是运行前提。
+在 DSH Desktop 0.3.0-rc.4 中：
 
-本机交付的压缩包位于发布产物目录（不提交到 Git）：
+1. 打开 **Plugins（插件）** → **Add plugin（添加插件）**。
+2. 输入固定到完整提交的 Git 地址（**使用下方完整 40 位 commit SHA，不要用会移动的 `main` 或 `v1.0.0` 标签**）：
+
+   ```text
+   github:<GITHUB_OWNER>/DSH-Notification#<FULL_COMMIT_SHA>
+   ```
+
+   或等价的 HTTPS Git 地址：
+
+   ```text
+   git+https://github.com/<GITHUB_OWNER>/DSH-Notification.git#<FULL_COMMIT_SHA>
+   ```
+
+3. 等待安装完成并确认 **DSH Notification** 处于启用状态。DSH 0.3.0-rc.4 的插件管理器支持 Git 依赖并按完整 commit 固定；本插件没有安装脚本或运行时依赖，不需要在插件仓库运行构建命令。
+
+> 发布就绪状态：完整 v1.0.0 提交 SHA 记录在 [版本与提交](#版本与提交) 与 [GitHub Release 发布说明](docs/RELEASE_NOTES_v1.0.0.md)。由于当前构建机没有可用的 GitHub CLI 登录，`<GITHUB_OWNER>` 尚未替换为实际仓库账号，也没有可下载的 GitHub Release URL；不要把示例地址当作已上线的仓库。
+
+### 方式 B：Tarball 直接安装（不接触源码）
+
+从发布的 GitHub Release 附件（或本地构建的 `dist/`）取得单个文件：
 
 ```text
-release/dsh-notification-1.0.0.tgz
+dsh-notification-1.0.0.tgz
 ```
 
-解压后将其中的 `package` 目录作为本地插件目录添加到 DSH。
+在 DSH Desktop 中打开 **Plugins → Add plugin**，输入该 `.tgz` 的本机绝对路径。DSH 0.3.0-rc.4 的插件安装器支持 tarball 目标；本版本会在 [TEST_REPORT.md](TEST_REPORT.md) 记录实际 `.tgz` 独立安装结果。如果使用远程附件，也可以填写可直接下载该 `.tgz` 的 HTTPS 地址：
+
+```text
+https://github.com/<GITHUB_OWNER>/DSH-Notification/releases/download/v1.0.0/dsh-notification-1.0.0.tgz
+```
+
+发布后请以实际 Release 附件名为准（本版本为 `dsh-notification-1.0.0.tgz`）。无需解压，也无需预先放好源码目录。若你使用的 DSH 页面版本不接受 `.tgz` 路径，可改用方式 A，或解压出 `package/` 目录后以本地目录方式安装。
+
+### 方式 C：本地目录安装（开发/离线）
+
+1. 取得源码目录或解压 `.tgz`，目录须直接包含 `package.json`、`index.js`、`client.js` 与 `cordis.patch.yml`。
+2. 打开 DSH Desktop → **Plugins（插件）** → **Add plugin（添加插件）** → 输入/选择该本地目录。
+3. 确认出现 **DSH Notification** 并启用；刷新/重开页面后使用侧栏入口。
+
+本地目录安装链接的是源码目录；**不接触源码的其他用户应使用方式 A 或 B**。`.tgz` 安装会把包文件安装进 DSH profile 的依赖目录，之后即使删除源码仓库也不影响插件运行。
 
 ## 使用与配置说明
 
@@ -62,7 +101,7 @@ release/dsh-notification-1.0.0.tgz
 | 对话完成通知 | 开 | 只对 `turn/end` 且 `reason.kind === "completed"` 的非子智能体会话触发，每会话每轮一次。 |
 | 用户确认通知 | 开 | 观察真实 `approval/request` 与 `user-questions/request`，并按调用 ID 去重。 |
 | 提醒音效 | Windows 默认通知音 | 三选一：默认 / 自定义本地 MP3·WAV / 静音。更改模式、路径或音量会停止仍在播放的旧试听，新设置随即生效。 |
-| 本地音频文件路径 | 空 | 仅接受绝对本地路径、`.mp3` 或 `.wav`。保存的是引用；不会复制或修改源文件。 |
+| 本地音频文件路径 | 空 | 仅接受绝对本地路径、`.mp3` 或 `.wav`。保存的是引用；不会复制或修改源文件。未点击应用时只显示“已编辑，尚未应用”。 |
 | 音量 | 70% | 0–100%，作用于自定义播放器的 `MediaPlayer.Volume`；默认/静音模式不显示滑块。 |
 | 显示通知图标 | 开 | 关闭时 Toast 的自定义内容不添加 `appLogoOverride` 图片，也不显示角色/铃铛大图标。 |
 | 使用“大肥鱼”角色图标 | 开 | 开：蓝发鲸鱼女仆 PNG；关：通用铃铛图标（用于 Toast 内容）。设置页品牌头像始终使用角色图。 |
@@ -70,7 +109,7 @@ release/dsh-notification-1.0.0.tgz
 
 ### 系统通知权限
 
-- 面板顶部状态会显示当前是否已启用。若 Windows 关闭了本应用通知，面板显示「Windows 系统通知已关闭」提示，测试按钮会返回失败而不是伪报成功。
+- 面板顶部状态显示当前是否已启用。若 Windows 关闭了本应用通知，面板显示「Windows 系统通知已关闭」提示，测试按钮会返回失败而不是伪报成功。
 - 可在 **Windows 设置 → 系统 → 通知** 中找到 `DSH Notification` 并开启。首次发送时系统会创建对应通知设置记录。
 - Windows 可能在通知卡片上保留系统来源标识；「显示通知图标」控制的是 Toast XML 中的大图标，而不是移除 Windows 的系统应用徽标。
 
@@ -85,11 +124,42 @@ release/dsh-notification-1.0.0.tgz
 
 ### 使用环境与限制
 
-- 仅 Windows 桌面版 DSH（已实际验证 0.3.0-rc.4 / Electron 44 / Windows PowerShell 5.1 / WPF / WinRT）支持桌面通知和音频。其他平台会显示“不受支持”，不会崩溃。
+- 仅 Windows 桌面版 DSH（实际验证 0.3.0-rc.4 / Electron 44 / Windows PowerShell 5.1 / WPF / WinRT）支持桌面通知和音频。其他平台会显示“不受支持”，不会崩溃。
 - Toast 点击跳转回对话不在 v1.0.0 范围内。
 - 音频文件路径由用户输入，插件只做本地读取与播放；不会验证音频内容版权，请只使用你有权使用的文件。
 - 「发送测试通知」刻意绕过总开关/事件开关，方便在关闭自动提醒时检查配置；它不是事件监听器。
 - 子智能体的完成轮次不会单独提醒，避免多 Agent 运行时刷屏；根会话完成后提醒。
+
+## 卸载
+
+### 从 DSH 移除插件
+
+1. 打开 **Plugins（插件）**，找到 **DSH Notification**。仅关闭开关（Disable / 停用）会停止监听器与通知辅助进程，但保留已安装包与设置；要彻底移除请使用 **Uninstall / 卸载**（或插件管理器的 Remove bundle）。
+2. 卸载后插件 bundle 与常驻 PowerShell 通知辅助进程会被移除，不会再收到 DSH Notification 的提醒。建议重新打开 DSH 或刷新页面，确认侧栏入口消失。
+3. 如果还希望清除本地设置/诊断，请先关闭 DSH（确保辅助进程退出），再删除下列插件数据目录（按实际位置取其一）：
+   - 环境变量 `DSH_NOTIFICATION_DATA_DIR` 指向的目录；
+   - `I:\LIFECRAFT\data\dsh-notification`（仅本工作站布局）；
+   - 其他 Windows 安装的 `%LOCALAPPDATA%\DSH-Notification`。
+4. 可选的系统身份清理（不影响 DSH 本体）：确认没有该插件的通知进程后删除当前用户注册表键 `HKCU\Software\Classes\AppUserModelId\DSH.Notification`，并在 Windows 通知设置中移除对应应用记录。
+
+插件卸载不会自动删除你的音频源文件；插件从未复制这些文件。
+
+## 故障排查
+
+| 现象 | 检查与处理 |
+| --- | --- |
+| 侧栏没有 **DSH Notification** | 确认已在 Plugins 中启用且版本为 `1.0.0`；刷新页面或重新打开 DSH。若插件显示异常，查看 DSH 插件详情诊断，并确认 `engines.dsh` 与当前 DSH 版本兼容。 |
+| 面板提示“Windows 系统通知已关闭”或测试按钮失败 | 打开 **Windows 设置 → 系统 → 通知**，允许 `DSH Notification`，关闭专注助手/勿扰模式后重试。测试失败时顶部状态也会刷新为真实受限状态。 |
+| 默认音听不到 | 检查系统输出设备、音量与静音；确认音效模式不是「静音模式」；运行一次「发送测试通知」。 |
+| 自定义音效不播放或自动回退 | 确认在「提醒音效」选中自定义、填写的是带盘符的绝对路径、扩展名为 `.wav` 或 `.mp3` 且文件有效；点击 **应用路径**，点 **试听** 检查；把音量调到大于 0%。路径失效或解码失败时会显示“已自动回退到 Windows 默认通知音”。 |
+| 改完音量或路径仍用旧声音 | 路径需点击 **应用路径**（或按 Enter）；音量在停止拖动约 450ms 后自动保存。若页脚显示“尚未应用/尚未保存”，按提示应用、重新拖动或点击试听/测试。 |
+| 通知出现但内容/图标不对 | 确认使用的是本插件 `dsh-notification` 的配置面板；关闭「显示通知图标」时 Windows 仍可能显示系统来源徽标。可切换使用“大肥鱼”角色图标并发送测试对比。 |
+| 重复或缺失提醒 | 同一会话同一轮只会完成通知一次；子智能体轮次不单独通知；确认提示默认开启且 DSH 确认卡片确实出现。不要在 Plugins 中同时保留目录版与 tarball 版安装。 |
+| 通知服务不可用 / 辅助进程反复退出 | 确认在 Windows 桌面版 DSH 中运行，且 `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` 可用；检查安全软件是否拦截。插件会返回错误或回退，不会让 DSH 崩溃。重启 DSH 会重新启动单个常驻 worker。 |
+| 设置损坏或想恢复默认 | 关闭 DSH 后删除数据目录内的 `settings.json`（或改名备份）；下次启动恢复默认设置。损坏文件原本会被自动改名为 `settings.json.corrupt-<时间>.bak`。 |
+| 安装 GitHub / tarball 失败 | 确认 Git 地址固定为完整 40 位 commit SHA（不是分支/标签），并检查网络与代理。Tarball 安装失败时改用本地目录安装。若提示版本不兼容，本插件 v1.0.0 的目标为 DSH Desktop `0.3.0-rc.4`，不要强行忽略兼容检查。 |
+
+排障信息位于插件数据目录的 `diagnostics.jsonl`（仅结果代码、时间、事件类型与音效模式，不含正文、音频路径或账号信息）。
 
 ## 依赖说明
 
@@ -101,16 +171,46 @@ release/dsh-notification-1.0.0.tgz
 
 ```powershell
 cd I:\LIFECRAFT\plugin\DSH-Notification
+npm run build
 node --test test/*.test.mjs
 node test/native.integration.mjs
 ```
 
 原始插件的 Host/Client 架构、事件验证依据、API、数据模型和扩展说明见 [DEVELOPMENT.md](DEVELOPMENT.md)；详细测试步骤与结果见 [TESTING.md](TESTING.md)、[TEST_REPORT.md](TEST_REPORT.md)。
 
+## 构建与可安装包
+
+```powershell
+npm run build
+```
+
+正式构建会验证 Host ESM、预构建 Client、`cordis.patch.yml`、角色 PNG、音效引用接口、Windows helper 语法和包清单，再调用 `npm pack` 产出：
+
+```text
+dist/dsh-notification-1.0.0.tgz
+dist/SHA256SUMS.txt
+dist/build-manifest.json
+```
+
+`dist/` 是本地构建产物目录，不提交到 Git；GitHub Release 上传 `dist/dsh-notification-1.0.0.tgz`。v1.0.0 本机的实际哈希见 [TEST_REPORT.md](TEST_REPORT.md)。
+
 ## 许可证
 
 代码与通用铃铛图标采用 **MIT**。用户提供的**角色美术素材**（`assets/notification-fish*.png`）**不在 MIT 授权范围内**，权利归项目所有者保留，详见 [LICENSE](LICENSE)。仓库不包含第三方音频。
 
-## GitHub 发布
+## GitHub 发布状态
 
-发布流程见 [DEVELOPMENT.md](DEVELOPMENT.md) 的「发布」一节。本机若没有可用的 GitHub 认证，项目保持已 `git init` 并提交的可直接发布状态，不伪造远程仓库地址。
+发布流程与 Release 说明见 [DEVELOPMENT.md](DEVELOPMENT.md) 的「发布」一节及 [docs/RELEASE_NOTES_v1.0.0.md](docs/RELEASE_NOTES_v1.0.0.md)。本机 `gh` 不存在、GitHub CLI 认证不可用，因此**没有创建公开仓库、没有推送、没有创建远程 Release 或生成可访问的 Release URL**；项目保留正式构建产物与本地 Git 提交/tag 作为可直接发布状态。认证可用后，由仓库所有者执行：
+
+```powershell
+gh repo create <GITHUB_OWNER>/DSH-Notification --public --source . --remote origin --push
+git push origin v1.0.0
+gh release create v1.0.0 dist/dsh-notification-1.0.0.tgz --title "DSH Notification v1.0.0" --notes-file docs/RELEASE_NOTES_v1.0.0.md
+```
+
+## 版本与提交
+
+- 版本：`1.0.0`（`package.json` / `CHANGELOG.md` / Git tag `v1.0.0`）。
+- GitHub 固定提交安装所引用的完整提交 SHA：`<FULL_COMMIT_SHA>`。
+
+> `<GITHUB_OWNER>` 与 `<FULL_COMMIT_SHA>` 在真正完成 GitHub 发布时由仓库所有者替换为该账号和公开提交哈希；在未认证的构建环境中不会伪造一个可点击但不存在的 Release 链接。
