@@ -32,16 +32,16 @@ GitHub 仓库：<https://github.com/EmeryMerritt/DSH-Notification>
 在 DSH Desktop 的 **Plugins → Add plugin** 输入固定到完整提交的地址：
 
 ```text
-github:EmeryMerritt/DSH-Notification#<V1_1_0_COMMIT_SHA>
+github:EmeryMerritt/DSH-Notification#5efc154c5808ded3c92e5cc9ddb8d0e5449a0d37
 ```
 
 或：
 
 ```text
-git+https://github.com/EmeryMerritt/DSH-Notification.git#<V1_1_0_COMMIT_SHA>
+git+https://github.com/EmeryMerritt/DSH-Notification.git#5efc154c5808ded3c92e5cc9ddb8d0e5449a0d37
 ```
 
-`<V1_1_0_COMMIT_SHA>` 为 v1.1.0 的完整 40 位运行时提交 SHA（见 README 的「版本与提交」）。
+`5efc154c5808ded3c92e5cc9ddb8d0e5449a0d37` 为 v1.1.0 的完整 40 位运行时/兼容更新提交 SHA（见 README 的「版本与提交」）。
 
 Tarball 附件名为 `dsh-notification-1.1.0.tgz`；下载 Release 附件后，在 **Plugins → Add plugin** 输入其本机绝对路径。若本页链接的 Release 尚未生成，可由维护者按 README 的发布命令上传，或从仓库源码本地目录安装。
 

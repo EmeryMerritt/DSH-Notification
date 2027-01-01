@@ -57,13 +57,13 @@
 2. 输入固定到完整提交的 Git 地址（**使用下方完整 40 位 commit SHA，不要用会移动的 `main` 或 `v1.1.0` 标签**）：
 
    ```text
-   github:EmeryMerritt/DSH-Notification#<V1_1_0_COMMIT_SHA>
+   github:EmeryMerritt/DSH-Notification#5efc154c5808ded3c92e5cc9ddb8d0e5449a0d37
    ```
 
    或等价的 HTTPS Git 地址：
 
    ```text
-   git+https://github.com/EmeryMerritt/DSH-Notification.git#<V1_1_0_COMMIT_SHA>
+   git+https://github.com/EmeryMerritt/DSH-Notification.git#5efc154c5808ded3c92e5cc9ddb8d0e5449a0d37
    ```
 
 3. 等待安装完成并确认 **DSH Notification** 处于启用状态。DSH 0.3.0-rc.4 / 0.4.0-rc.2 的插件管理器支持 Git 依赖并按完整 commit 固定；本插件没有安装脚本或运行时依赖，不需要在插件仓库运行构建命令。
@@ -214,7 +214,7 @@ gh release create v1.1.0 dist/dsh-notification-1.1.0.tgz --title "DSH Notificati
 ## 版本与提交
 
 - 版本：`1.1.0`（`package.json` / `CHANGELOG.md` / Git tag `v1.1.0`）。
-- v1.1.0 GitHub 固定提交安装所引用的完整提交 SHA：`<V1_1_0_COMMIT_SHA>`。
+- v1.1.0 GitHub 固定提交安装所引用的完整提交 SHA：`5efc154c5808ded3c92e5cc9ddb8d0e5449a0d37`（v1.1.0 运行时/兼容更新提交）。
 - v1.0.0 历史运行时提交（仅适用于 0.3.x）：`fcb1ec7e9cb33cc064ca6baf8983b358a77afca7`。
 
-> `<V1_1_0_COMMIT_SHA>` 将在 v1.1.0 运行时提交生成后替换为真实 40 位 commit SHA。
+> 固定提交安装使用上面的完整 40 位 SHA，而不是可能移动的分支或标签；后续文档提交若未改动运行时代码，仍可安全固定到该运行时提交。
