@@ -43,7 +43,9 @@ git+https://github.com/EmeryMerritt/DSH-Notification.git#5efc154c5808ded3c92e5cc
 
 `5efc154c5808ded3c92e5cc9ddb8d0e5449a0d37` 为 v1.1.0 的完整 40 位运行时/兼容更新提交 SHA（见 README 的「版本与提交」）。
 
-Tarball 附件名为 `dsh-notification-1.1.0.tgz`；下载 Release 附件后，在 **Plugins → Add plugin** 输入其本机绝对路径。若本页链接的 Release 尚未生成，可由维护者按 README 的发布命令上传，或从仓库源码本地目录安装。
+Release 页已发布：<https://github.com/EmeryMerritt/DSH-Notification/releases/tag/v1.1.0>。
+
+Tarball 附件名为 `dsh-notification-1.1.0.tgz`。**本版本上传二进制附件时，构建环境的 `uploads.github.com` 持续返回 502，因此该 Release 目前没有附件**；请优先使用上面的 GitHub 固定提交安装，或按仓库 README 的「构建与可安装包」运行 `npm run build` 后安装 `dist/dsh-notification-1.1.0.tgz`。若日后 Release 页出现该附件，可直接下载后在 **Plugins → Add plugin** 输入其本机绝对路径。仓库 `main` 与 `v1.1.0` 标签均已推送，固定提交安装不依赖该附件。
 
 已有 v1.0.0 用户的操作：
 

@@ -72,19 +72,15 @@
 
 ### 方式 B：Tarball 直接安装（不接触源码）
 
-从发布的 GitHub Release 附件（或本地构建的 `dist/`）取得单个文件：
+文件名：
 
 ```text
 dsh-notification-1.1.0.tgz
 ```
 
-在 DSH Desktop 中打开 **Plugins → Add plugin**，输入该 `.tgz` 的本机绝对路径。DSH 0.4.0-rc.2 的插件安装器支持 tarball 目标；v1.1.0 会在 [TEST_REPORT.md](TEST_REPORT.md) 第 9 节记录实际安装、加载与通知结果。如果使用远程附件，也可以填写可直接下载该 `.tgz` 的 HTTPS 地址（需该 Release 附件已上传）：
+**v1.1.0 附件上传状态：** v1.1.0 的 Release 页已经发布，但本构建机在向 GitHub 上传二进制附件时，`uploads.github.com` 经本地网络持续返回 502，因此 **Release 页目前没有该 `.tgz` 附件**。请优先使用方式 A 的固定提交安装；或按「构建与可安装包」在本机运行 `npm run build` 生成 `dist/dsh-notification-1.1.0.tgz`，再在 DSH Desktop 的 **Plugins → Add plugin** 中输入该文件的绝对路径安装。若日后 Release 页出现 `dsh-notification-1.1.0.tgz`，也可直接下载后按同样方式安装。无需解压；若 DSH 页面不接受 `.tgz` 路径，可改用方式 A，或解压出 `package/` 目录后以本地目录方式安装。
 
-```text
-https://github.com/EmeryMerritt/DSH-Notification/releases/download/v1.1.0/dsh-notification-1.1.0.tgz
-```
-
-发布后请以实际 Release 附件名为准（本版本为 `dsh-notification-1.1.0.tgz`）；若 Release 尚未上传该附件，使用仓库 Release 页下载或方式 A。无需解压，也无需预先放好源码目录。若你使用的 DSH 页面版本不接受 `.tgz` 路径，可改用方式 A，或解压出 `package/` 目录后以本地目录方式安装。
+关于实际 tarball 安装测试：v1.1.0 已通过 `dist/dsh-notification-1.1.0.tgz` 在 DSH 0.4.0-rc.2 安装并运行。实装后最终文档更新只改变了说明文件；最终包的 22 个运行时文件与实测副本逐字节相同，详见 [TEST_REPORT.md](TEST_REPORT.md) 第 9 节。
 
 ### 方式 C：本地目录安装（开发/离线）
 
@@ -201,15 +197,20 @@ dist/build-manifest.json
 
 ## GitHub 发布状态
 
-仓库已托管在 GitHub：`https://github.com/EmeryMerritt/DSH-Notification`（公开仓库）。v1.0.0 已有 Release：`https://github.com/EmeryMerritt/DSH-Notification/releases/tag/v1.0.0`。v1.1.0 的发布说明见 [docs/RELEASE_NOTES_v1.1.0.md](docs/RELEASE_NOTES_v1.1.0.md)，发布流程见 [DEVELOPMENT.md](DEVELOPMENT.md) 的「发布」一节。
+仓库已托管在 GitHub：`https://github.com/EmeryMerritt/DSH-Notification`（公开仓库）。
 
-v1.1.0 源码提交与 tag 状态以本 README 的「版本与提交」为准。二进制 Release 附件需由具备 GitHub 认证的维护者执行（本机 `gh` 不可用时不会伪造上传成功）：
+- v1.0.0 Release：<https://github.com/EmeryMerritt/DSH-Notification/releases/tag/v1.0.0>
+- **v1.1.0 Release（已发布）**：<https://github.com/EmeryMerritt/DSH-Notification/releases/tag/v1.1.0>
+- `main`、`v1.1.0` annotated tag（指向 `f0781a704035ba268188d3499206153a7585182a`）已推送到 `origin`；发布说明见 [docs/RELEASE_NOTES_v1.1.0.md](docs/RELEASE_NOTES_v1.1.0.md)。
+- **v1.1.0 二进制附件未上传成功**：GitHub API 能创建 Release，但上传接口主机 `uploads.github.com` 在本机网络下返回 502（直连亦不可用），Release 页经查询 `assets: []`。这不是静默成功，也没有伪造附件 URL；本地最终 tarball、哈希与校验文件保留在 `dist/`，推荐用固定提交 `5efc154c5808ded3c92e5cc9ddb8d0e5449a0d37` 安装。
+
+日后具有正常 GitHub 上传网络的维护者可在同一 Release 补传附件（本机当前 `gh` 不可用；也可以通过 GitHub 网页或 API）：
 
 ```powershell
-git push origin main
-git push origin v1.1.0
-gh release create v1.1.0 dist/dsh-notification-1.1.0.tgz --title "DSH Notification v1.1.0" --notes-file docs/RELEASE_NOTES_v1.1.0.md
+gh release upload v1.1.0 dist/dsh-notification-1.1.0.tgz
 ```
+
+发布流程见 [DEVELOPMENT.md](DEVELOPMENT.md) 的「发布」一节。
 
 ## 版本与提交
 

@@ -365,3 +365,9 @@ pnpm: - dsh-notification 1.0.0 → + dsh-notification 1.1.0
 **v1.1.0 结论：** 升级后的声明范围解决了 0.4.0-rc.2 的加载阻塞；实时 API 核对、升级指南审计、单元测试、真实 Cordis 集成、正式构建、当前 Desktop 安装及真实轮次通知均通过。旧设置与音效引用无需迁移。
 
 **保留的验证边界：** 本版本没有新增实机截图、最小化屏幕状态或真实桌面审批卡片的端到端画面验证；这些仍是 v1.0.0 报告所列限制。兼容范围中的 0.4.x / 0.5.x / … / 0.9.x 是依据 semver 与当前 API 稳定性声明允许加载，**不等于每个未来版本都实际运行过**；未来 DSH 升级后仍应重新核对并回归。
+
+### 9.5 GitHub 发布与附件上传结果
+
+- 仓库 `https://github.com/EmeryMerritt/DSH-Notification` 为公开仓库；v1.1.0 运行时/兼容更新提交为 `5efc154c5808ded3c92e5cc9ddb8d0e5449a0d37`，固定提交安装指向该 SHA。`main` 与 annotated tag `v1.1.0` 均已推送到 `origin`；tag 剥离后的提交为 `f0781a704035ba268188d3499206153a7585182a`。
+- GitHub Release **v1.1.0 已创建并公开**：<https://github.com/EmeryMerritt/DSH-Notification/releases/tag/v1.1.0>（release id `506396834`，非 draft、非 prerelease）。
+- **二进制附件未上传成功**：本机网络的 `uploads.github.com` 经本地代理返回 502，PowerShell 上传、curl 重试与走 `api.github.com` 的尝试均未生成资产；查询 Release 的 `assets` 为空。未把上传失败说成成功，也未提供不存在的附件下载地址。最终 `dist/dsh-notification-1.1.0.tgz` 仍是完整的本地产物，准确大小与 SHA-256 见 `dist/SHA256SUMS.txt` 与 `dist/build-manifest.json`；使用固定提交安装或本地构建均不依赖该附件。
