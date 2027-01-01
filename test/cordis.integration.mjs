@@ -6,6 +6,8 @@
  * It never starts DSH or modifies its profile.
  */
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { createRequire } from 'node:module'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { attachEventListeners } from '../src/host/event-listener.js'
@@ -16,6 +18,18 @@ if (!process.env.DSH_INSTALL_DIR || !process.env.DSH_NODE_EXECUTABLE) {
 }
 
 const cordisEntry = path.resolve(process.env.DSH_INSTALL_DIR, '..', 'cordis', 'lib', 'index.js')
+const bootEntry = path.resolve(process.env.DSH_INSTALL_DIR, '..', 'dsh-app-boot', 'lib', 'index.js')
+const semver = createRequire(bootEntry)('semver')
+const manifest = JSON.parse(await readFile(new URL('../package.json', import.meta.url), 'utf8'))
+const runningDsh = JSON.parse(await readFile(path.resolve(process.env.DSH_INSTALL_DIR, 'package.json'), 'utf8')).version
+assert.ok(semver.satisfies(runningDsh, manifest.engines.dsh, { includePrerelease: true }), `DSH ${runningDsh} must satisfy ${manifest.engines.dsh}`)
+for (const accepted of ['0.3.0-rc.4', '0.3.0', '0.3.9', '0.4.0-alpha.1', '0.4.0-rc.2', '0.4.0', '0.4.9', '0.5.0-alpha.1', '0.5.0', '0.9.9']) {
+  assert.ok(semver.satisfies(accepted, manifest.engines.dsh, { includePrerelease: true }), `range should accept ${accepted}`)
+}
+for (const rejected of ['1.0.0-alpha.1', '1.0.0', '2.0.0']) {
+  assert.equal(semver.satisfies(rejected, manifest.engines.dsh, { includePrerelease: true }), false, `range should not claim ${rejected}`)
+}
+console.log(`COMPAT manifest ${manifest.name}@${manifest.version}: DSH ${runningDsh} satisfies ${manifest.engines.dsh}`)
 const { Context } = await import(pathToFileURL(cordisEntry).href)
 const root = new Context()
 let config = { enabled: true, notifyTurn: true, notifyConfirm: true }

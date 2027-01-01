@@ -1,5 +1,5 @@
 export const PACKAGE_NAME = 'dsh-notification'
-export const VERSION = '1.0.0'
+export const VERSION = '1.1.0'
 export const APP_NAME = 'DSH Notification'
 export const APP_USER_MODEL_ID = 'DSH.Notification'
 export const ROUTE_PREFIX = '/api/dsh-notification'

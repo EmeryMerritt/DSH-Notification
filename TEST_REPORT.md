@@ -1,4 +1,6 @@
-# DSH Notification v1.0.0 测试报告
+# DSH Notification 测试报告
+
+> **版本说明：** 第 1–8 节保留 2026-12-22 的 v1.0.0 / DSH 0.3.0-rc.4 实测记录；**v1.1.0 / DSH 0.4.0-rc.2 的最新兼容性升级与实测结果见第 9 节**。历史章节中的截图、最小化与真实审批卡片等验证边界仍然有效，不因升级而宣称已消除。
 
 - 测试日期：2026-12-22（Asia/Shanghai）
 - 被测版本：`dsh-notification@1.0.0`
@@ -286,3 +288,80 @@ plugin_manager install_bundle target = I:\...\dist\dsh-notification-1.0.0.tgz
 **B 结论：** DSH 0.3.0-rc.4 的插件管理器支持以 `.tgz` 作为安装目标；全新 profile/进程实际从安装副本加载 Host、启动角色图标 worker、提供受认证的配置/试听/测试接口并发送自定义音效通知。当前运行中的 Desktop 进程因 HMR 保留 link 时代模块 URL，下次重启 DSH 即按 profile 中的 tarball 副本加载（隔离进程已先行证明该路径有效）。
 
 最终在报告/README 等文档更新后重建的 tarball，其 22 个运行时文件（Host/Client、patch、package.json、src、scripts、assets、locale）已再次逐文件比对 B 步骤中独立安装并实测的副本：SHA-256 全部一致、差异 0；仅说明类 Markdown 文档不同，不影响验证结论。最终压缩包的完整 SHA-256 与字节数记录在未提交的 `dist/SHA256SUMS.txt`、`dist/build-manifest.json` 与最终交付信息中。
+
+## 9. v1.1.0 兼容性升级与 DSH 0.4.0-rc.2 实测（2027-01-01）
+
+### 9.1 版本、故障原因与修改
+
+- 运行中 DSH：`cordis_inspect Runtime.getVersion` → **`0.4.0-rc.2`**；桌面程序版本资源同为 `0.4.0-rc.2`（Electron Node 24.22.3，Windows PowerShell 5.1）。
+- 旧版 `dsh-notification@1.0.0` 的 `engines.dsh` 为 `^0.3.0-rc.4`。DSH 0.4 使用安装的 `semver` 以 `{ includePrerelease: true }` 匹配，`^0.3.0-rc.4` 不接受 `0.4.0-rc.2`，因此旧版在 0.4 上被拒绝，而不是通知代码自身抛错。安装前实时检查也未见本插件的 worker 或侧栏占用者。
+- v1.1.0 将版本和范围更新为：
+
+  ```text
+  version: 1.1.0
+  engines.dsh: >=0.3.0-rc.4 <1.0.0-0
+  engines.node: >=22.19.0
+  ```
+
+  同步更新 `src/constants.js`、`tools/build.mjs`、`test/pack-check.mjs`、`test/http-api.test.mjs` 与构建/测试期望；无运行时 npm 依赖，未改设置格式、事件适配器或 Windows 辅助组件。
+
+### 9.2 兼容范围与 API 审计
+
+使用 DSH 0.4.0-rc.2 自带的 `semver@7.8.6` 和 DSH 相同的 `includePrerelease: true` 语义验证：
+
+| 版本 | 新范围结果 |
+| --- | --- |
+| `0.3.0-rc.4`、`0.3.0`、`0.3.9` | 接受 |
+| `0.4.0-alpha.1`、`0.4.0-rc.2`、`0.4.0`、`0.4.9` | 接受 |
+| `0.5.0-alpha.1`、`0.5.0`、`0.9.9`（含预发布样例） | 接受 |
+| `1.0.0-alpha.1`、`1.0.0`、`2.0.0` | 拒绝（不声明未验证的大版本） |
+
+实时 `cordis_inspect`（DSH 0.4.0-rc.2）核对结果：
+
+- `session/event`：仍为 post-commit emit；`turn/end` 的 `SessionEventMap` 与 `TurnEndReasonMap` 形状不变，仍包含 `completed / aborted / blocked / error / max-tokens / interrupted / forked`。
+- `approval/request` 与 `user-questions/request`：仍为 waterfall，参数与 `next()` 委派契约不变；插件继续只观察并原样委托。
+- `webServer`：`register(route: WebRoute | WebResourceRoute): () => void` 仍存在，`WebRouteKind` 仍包含 `exact` 与 `prefix`。
+- Client 槽位：安装后实时 `Slots.listSubTree` 显示 `sidebar.panellist`、`main` 和 `plugins.row.config` 中 `dsh-notification` 占用者均为 `active: true`（主面板 key 为 `dsh-notification`，配置 key 为 `dsh-notification#dsh-notification`）。
+- 已读安装内升级指南索引 `v0.3.0-rc.4` 至 `v0.4.0-rc.2` 的摘要并逐项对照。Cordis `ctx.on()` 第三参迁移为 `EventOptions` 对象（0.4.0-alpha.1）是唯一直接涉及本插件调用面的条目；插件早已使用 `{ prepend: true, global: true }`，无需改动。其余 timer、Agent 创建、LLM map 类型、workspace files、输入触发、会话宽度、文件权限等条目不触及本插件使用的事件、槽位、Web 路由或数据。
+
+### 9.3 自动化与构建
+
+- `node --test test/*.test.mjs`：**20 / 20 通过**，0 失败。
+- Electron Node 模式运行 `test/cordis.integration.mjs`：退出码 0，输出：
+
+  ```text
+  COMPAT manifest dsh-notification@1.1.0: DSH 0.4.0-rc.2 satisfies >=0.3.0-rc.4 <1.0.0-0
+  PASS real Cordis integration: prepend order, waterfall delegation, dedupe, durable event, fiber disposal
+  ```
+
+  本轮在集成脚本中新增了从安装的 `dsh-app-boot` 加载 `semver`、读取当前 DSH 版本并核对接受/拒绝样例的断言。
+- `npm run build`：**通过 12 个验证组**（元数据、源码/文档/资源、ESM 语法、Host 入口与音效接口、预构建 Client、patch、角色/铃铛 PNG、locale、PowerShell helper、隐私与 dry-run 清单、`npm pack`、解包烟测）。
+- 文档定稿后重建的最终 tarball 为 `dist/dsh-notification-1.1.0.tgz`，清单 **31 个文件**；准确大小与 SHA-256 以未提交的 `dist/SHA256SUMS.txt` 和 `dist/build-manifest.json` 为准。最终包的运行时文件（Host/Client、package/patch/src/scripts/assets/locale）与本轮安装实测所用的 1.1.0 副本逐文件比对，SHA-256 无差异。
+- `test/native.integration.mjs` 本轮未单独重跑；v1.1.0 未修改原生 helper/播放器代码，且下面 9.4 的真实轮次已重新走过安装副本的 WinRT worker、自定义音效与系统投递路径。v1.0.0 的原生层详细结果仍见第 3–6 节，不把它记作本轮重新执行。
+
+### 9.4 在 DSH 0.4.0-rc.2 上的实际安装与通知
+
+通过 `plugin_manager install_bundle` 安装绝对路径 `I:\LIFECRAFT\plugin\DSH-Notification\dist\dsh-notification-1.1.0.tgz`：
+
+```text
+stage:"enable", target:"dsh-notification", enabled:true, changed:true,
+application:"applied", bundle:"dsh-notification", version:"1.1.0", warnings:[]
+pnpm: - dsh-notification 1.0.0 → + dsh-notification 1.1.0
+```
+
+- Desktop profile 依赖为 `file:I:/LIFECRAFT/plugin/DSH-Notification/dist/dsh-notification-1.1.0.tgz`，bundle 选中且启用。
+- profile 的 `node_modules/dsh-notification` 为**真实目录副本**（`LinkType` 为空，不是 Junction）；其中的 `package.json` 为 `1.1.0`、`engines.dsh` 为新范围，且不含 `test/`。
+- 新 worker **PID 3612**（创建时间 2027-01-01 19:14:14）的命令行明确执行 profile 安装副本的 `scripts/notification-worker.ps1`，图标也指向安装副本的 `assets/notification-fish-256.png`，不再指向源码目录。
+- `main`、`sidebar.panellist`、`plugins.row.config` 的 `dsh-notification` 占用者均活跃；DSH 未再以 `incompatible-version` 拒绝插件。
+- 用户原有设置与诊断未被覆盖：`settings.json` 修改时间仍为 2026-12-25 16:47:41.459，启用/完成/确认开关、`custom` 音效、音量 100、角色图标等值保持；`diagnostics.jsonl` 安装前为 27 条。
+- **真实轮次验证**：当前轮结束后，诊断从 27 条增至 **28** 条，新记录为：
+
+  ```json
+  {"time":1798802111515,"kind":"turn","ok":true,"toast":"shown","reason":null,"soundMode":"custom","soundPlayed":true,"fallback":false,"fallbackReason":null}
+  ```
+
+  诊断时间换算为 **2027-01-01 19:15:11.515 +08:00**。Windows `Microsoft-Windows-PushNotification-Platform/Operational` 同时记录同一秒将 Toast（tracking id 6704）投递到会话 1 的 `DSH.Notification`，与自定义音效播放成功一致。该记录来自真实 `turn/end.completed` 事件，不是显式测试按钮或模拟事件。
+
+**v1.1.0 结论：** 升级后的声明范围解决了 0.4.0-rc.2 的加载阻塞；实时 API 核对、升级指南审计、单元测试、真实 Cordis 集成、正式构建、当前 Desktop 安装及真实轮次通知均通过。旧设置与音效引用无需迁移。
+
+**保留的验证边界：** 本版本没有新增实机截图、最小化屏幕状态或真实桌面审批卡片的端到端画面验证；这些仍是 v1.0.0 报告所列限制。兼容范围中的 0.4.x / 0.5.x / … / 0.9.x 是依据 semver 与当前 API 稳定性声明允许加载，**不等于每个未来版本都实际运行过**；未来 DSH 升级后仍应重新核对并回归。

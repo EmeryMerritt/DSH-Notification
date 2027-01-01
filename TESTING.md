@@ -10,7 +10,14 @@ node --test test/*.test.mjs
 node test/pack-check.mjs
 ```
 
-可选地在 Electron Node 模式下运行 `test/cordis.integration.mjs`（不启动或修改 DSH，只导入已安装 Cordis）：它会验证观察器以 `prepend` 排在已注册 UI 应答者之前、调用 `next()` 后 UI 仍决定结果、去重生效，以及插件 fiber 释放后监听器被移除。
+可选地在 Electron Node 模式下运行 `test/cordis.integration.mjs`（不启动或修改 DSH，只导入已安装 Cordis 并读取其版本/插件清单）：
+
+```powershell
+$env:ELECTRON_RUN_AS_NODE = '1'
+& $env:DSH_NODE_EXECUTABLE test/cordis.integration.mjs
+```
+
+脚本先读取运行中 DSH 的版本与安装自带 `semver`，验证 `engines.dsh` 接受当前版本及 `0.3.0-rc.4` 到 0.9.x 的样例、拒绝 1.0+（输出以 `COMPAT manifest dsh-notification@1.1.0` 开头）；随后验证观察器以 `prepend` 排在已注册 UI 应答者之前、调用 `next()` 后 UI 仍决定结果、去重生效，以及插件 fiber 释放后监听器被移除。输出 `PASS real Cordis integration` 且退出码为 0 才算通过。
 
 库测试使用 Node 内置 `node:test` 与临时目录，覆盖：
 
@@ -54,9 +61,17 @@ node test/native.integration.mjs
 正式分发的安装验证必须分开进行并留下输出：
 
 - **A：本地目录安装**：通过 DSH 插件管理器移除已有 bundle 后，安装项目目录；确认已加载、侧栏/主面板/配置页占用者活跃、worker 路径在源码目录，并验证真实完成通知。
-- **B：Tarball 独立安装**：再次移除后，以 `dist/dsh-notification-1.0.0.tgz` 为安装目标；确认 profile 中安装的是复制后的独立包（非指向源码目录的 junction），worker 实际执行该安装副本中的脚本，再验证已加载、槽位、图标和真实完成通知。
+- **B：Tarball 独立安装**：再次移除后，以 `dist/dsh-notification-1.1.0.tgz` 为安装目标；确认 profile 中安装的是复制后的独立包（非指向源码目录的 junction），worker 实际执行该安装副本中的脚本，再验证已加载、槽位、图标、设置保留和真实完成通知。
 
 本版本的实际安装输出与验证结果见 [TEST_REPORT.md](TEST_REPORT.md)；若某一步受环境限制，应在该报告中明确标注，而不是用源码目录运行结果替代 tarball 安装结果。
+
+## DSH 升级后的兼容性回归
+
+1. 用 `cordis_inspect Runtime.getVersion` 确认实际运行版本，对照安装内的 `docs/upgrade-guide` 检查插件使用的事件、服务、槽位和 Cordis 写法。
+2. 运行 `npm run build`、`node --test test/*.test.mjs` 与上面的 Cordis 兼容集成；若 DSH 版本超出测试样例，更新样例后再跑。
+3. 通过插件管理器安装新的 tarball，确认状态为 `application:"applied"`、版本正确、没有 `incompatible-version`；检查 worker 命令行指向 profile 安装副本，三个槽位活跃。
+4. 保持用户真实设置不变，完成一轮真实对话后检查 `diagnostics.jsonl` 新增的 `turn` 记录与 Windows 通知平台投递记录；不能以显式测试按钮代替真实事件验证。
+5. 将实际 DSH/插件版本、测试结果及任何剩余限制写入 [TEST_REPORT.md](TEST_REPORT.md)，再更新兼容范围声明。v1.1.0 的 0.4.0-rc.2 结果见该报告第 9 节。
 
 ## 截图与可见性限制
 

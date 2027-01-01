@@ -1,6 +1,6 @@
 # DSH Notification
 
-适用于 **DSH Desktop 0.3.0-rc.4（Windows）** 的独立桌面提醒插件：当一轮对话真正完成，或工具/工作流正在等待你的确认时，即使 DSH 在后台或已最小化，也会发送原生 Windows Toast 提醒。
+适用于 **DSH Desktop 0.3.0-rc.4 与 0.4.0-rc.2（Windows）** 的独立桌面提醒插件：当一轮对话真正完成，或工具/工作流正在等待你的确认时，即使 DSH 在后台或已最小化，也会发送原生 Windows Toast 提醒。
 
 > 插件只做三件事：监听真实事件、发送通知、播放你选择的音效。它不是 AI Agent，不引入模型，不解析或猜测 AI 回复文本，也不使用轮询伪造事件。
 
@@ -23,9 +23,10 @@
 
 | 项目 | 支持范围 |
 | --- | --- |
-| DSH | **DSH Desktop 0.3.0-rc.4**（Windows）是 v1.0.0 的构建与实测目标；`package.json#engines.dsh` 为 `^0.3.0-rc.4` |
+| DSH | `package.json#engines.dsh` 为 `>=0.3.0-rc.4 <1.0.0-0`：接受 **0.3.0-rc.4 以及其后全部 0.x 版本**（包含 0.4、0.5…0.9 的稳定版与预发布版，采用 DSH 的 `includePrerelease` 匹配语义） |
+| 实测版本 | **v1.1.0 已在 DSH Desktop 0.4.0-rc.2（Windows）实测**；v1.0.0 曾实测 DSH Desktop 0.3.0-rc.4，核心事件/槽位/HTTP 接口在 0.4 保持兼容 |
 | 操作系统 | Windows 10/11；通知与自定义音效依赖 Windows PowerShell 5.1、WinRT Toast 与 WPF MediaPlayer |
-| 其他 DSH 版本 / macOS / Linux | 未在 v1.0.0 实测；其他平台会显示通知服务不可用，不使用伪造通知 |
+| 未来 0.x / 1.0+ / macOS / Linux | 后续 0.x 依据 DSH 升级指南未发现影响本插件的破坏性变更，允许加载但不代表逐版本实测；1.0+ 未声明兼容。非 Windows 平台会显示通知服务不可用，不使用伪造通知 |
 | 运行时 npm 依赖 | **无**；无需 `npm install`、无需编译、无需额外播放器 |
 
 ## 自定义提醒音效（重点说明）
@@ -48,42 +49,42 @@
 
 ### 方式 A：GitHub 固定提交安装（推荐给其他 DSH 用户）
 
-仓库地址：`https://github.com/<GITHUB_OWNER>/DSH-Notification`（`<GITHUB_OWNER>` 是托管仓库的 GitHub 用户名；本机没有可用的 GitHub CLI 认证，因此未创建远程仓库，安装前请使用实际托管账号替换它）。
+仓库地址：`https://github.com/EmeryMerritt/DSH-Notification`。
 
-在 DSH Desktop 0.3.0-rc.4 中：
+在 DSH Desktop 0.4.0-rc.2 中：
 
 1. 打开 **Plugins（插件）** → **Add plugin（添加插件）**。
-2. 输入固定到完整提交的 Git 地址（**使用下方完整 40 位 commit SHA，不要用会移动的 `main` 或 `v1.0.0` 标签**）：
+2. 输入固定到完整提交的 Git 地址（**使用下方完整 40 位 commit SHA，不要用会移动的 `main` 或 `v1.1.0` 标签**）：
 
    ```text
-   github:<GITHUB_OWNER>/DSH-Notification#fcb1ec7e9cb33cc064ca6baf8983b358a77afca7
+   github:EmeryMerritt/DSH-Notification#<V1_1_0_COMMIT_SHA>
    ```
 
    或等价的 HTTPS Git 地址：
 
    ```text
-   git+https://github.com/<GITHUB_OWNER>/DSH-Notification.git#fcb1ec7e9cb33cc064ca6baf8983b358a77afca7
+   git+https://github.com/EmeryMerritt/DSH-Notification.git#<V1_1_0_COMMIT_SHA>
    ```
 
-3. 等待安装完成并确认 **DSH Notification** 处于启用状态。DSH 0.3.0-rc.4 的插件管理器支持 Git 依赖并按完整 commit 固定；本插件没有安装脚本或运行时依赖，不需要在插件仓库运行构建命令。
+3. 等待安装完成并确认 **DSH Notification** 处于启用状态。DSH 0.3.0-rc.4 / 0.4.0-rc.2 的插件管理器支持 Git 依赖并按完整 commit 固定；本插件没有安装脚本或运行时依赖，不需要在插件仓库运行构建命令。
 
-> 发布就绪状态：上面固定的是完整 40 位 v1.0.0 运行时提交 `fcb1ec7e9cb33cc064ca6baf8983b358a77afca7`，记录在 [版本与提交](#版本与提交) 与 [GitHub Release 发布说明](docs/RELEASE_NOTES_v1.0.0.md)。由于当前构建机没有可用的 GitHub CLI 登录，`<GITHUB_OWNER>` 尚未替换为实际仓库账号，也没有可下载的 GitHub Release URL；不要把示例地址当作已上线的仓库。
+> v1.0.0 的固定提交安装仍可使用 `github:EmeryMerritt/DSH-Notification#fcb1ec7e9cb33cc064ca6baf8983b358a77afca7`，但它只支持 0.3.x；0.4.0-rc.2 用户请使用 v1.1.0 的固定 SHA。v1.1.0 的完整 SHA 与发布说明见 [版本与提交](#版本与提交) 与 [docs/RELEASE_NOTES_v1.1.0.md](docs/RELEASE_NOTES_v1.1.0.md)。
 
 ### 方式 B：Tarball 直接安装（不接触源码）
 
 从发布的 GitHub Release 附件（或本地构建的 `dist/`）取得单个文件：
 
 ```text
-dsh-notification-1.0.0.tgz
+dsh-notification-1.1.0.tgz
 ```
 
-在 DSH Desktop 中打开 **Plugins → Add plugin**，输入该 `.tgz` 的本机绝对路径。DSH 0.3.0-rc.4 的插件安装器支持 tarball 目标；本版本已实际验证：当前 Desktop profile 成功安装为独立目录副本，并在全新隔离 profile/进程中从安装副本加载 Host、worker、图标资源与自定义音效 API，详见 [TEST_REPORT.md](TEST_REPORT.md)。如果使用远程附件，也可以填写可直接下载该 `.tgz` 的 HTTPS 地址：
+在 DSH Desktop 中打开 **Plugins → Add plugin**，输入该 `.tgz` 的本机绝对路径。DSH 0.4.0-rc.2 的插件安装器支持 tarball 目标；v1.1.0 会在 [TEST_REPORT.md](TEST_REPORT.md) 第 9 节记录实际安装、加载与通知结果。如果使用远程附件，也可以填写可直接下载该 `.tgz` 的 HTTPS 地址（需该 Release 附件已上传）：
 
 ```text
-https://github.com/<GITHUB_OWNER>/DSH-Notification/releases/download/v1.0.0/dsh-notification-1.0.0.tgz
+https://github.com/EmeryMerritt/DSH-Notification/releases/download/v1.1.0/dsh-notification-1.1.0.tgz
 ```
 
-发布后请以实际 Release 附件名为准（本版本为 `dsh-notification-1.0.0.tgz`）。无需解压，也无需预先放好源码目录。若你使用的 DSH 页面版本不接受 `.tgz` 路径，可改用方式 A，或解压出 `package/` 目录后以本地目录方式安装。
+发布后请以实际 Release 附件名为准（本版本为 `dsh-notification-1.1.0.tgz`）；若 Release 尚未上传该附件，使用仓库 Release 页下载或方式 A。无需解压，也无需预先放好源码目录。若你使用的 DSH 页面版本不接受 `.tgz` 路径，可改用方式 A，或解压出 `package/` 目录后以本地目录方式安装。
 
 ### 方式 C：本地目录安装（开发/离线）
 
@@ -124,8 +125,8 @@ https://github.com/<GITHUB_OWNER>/DSH-Notification/releases/download/v1.0.0/dsh-
 
 ### 使用环境与限制
 
-- 仅 Windows 桌面版 DSH（实际验证 0.3.0-rc.4 / Electron 44 / Windows PowerShell 5.1 / WPF / WinRT）支持桌面通知和音频。其他平台会显示“不受支持”，不会崩溃。
-- Toast 点击跳转回对话不在 v1.0.0 范围内。
+- 仅 Windows 桌面版 DSH（v1.1.0 已实测 0.4.0-rc.2，v1.0.0 曾实测 0.3.0-rc.4；均使用 Windows PowerShell 5.1 / WPF / WinRT）支持桌面通知和音频。其他平台会显示“不受支持”，不会崩溃。
+- Toast 点击跳转回对话不在 v1.x 范围内。
 - 音频文件路径由用户输入，插件只做本地读取与播放；不会验证音频内容版权，请只使用你有权使用的文件。
 - 「发送测试通知」刻意绕过总开关/事件开关，方便在关闭自动提醒时检查配置；它不是事件监听器。
 - 子智能体的完成轮次不会单独提醒，避免多 Agent 运行时刷屏；根会话完成后提醒。
@@ -148,7 +149,7 @@ https://github.com/<GITHUB_OWNER>/DSH-Notification/releases/download/v1.0.0/dsh-
 
 | 现象 | 检查与处理 |
 | --- | --- |
-| 侧栏没有 **DSH Notification** | 确认已在 Plugins 中启用且版本为 `1.0.0`；刷新页面或重新打开 DSH。若插件显示异常，查看 DSH 插件详情诊断，并确认 `engines.dsh` 与当前 DSH 版本兼容。 |
+| 侧栏没有 **DSH Notification** | 确认已在 Plugins 中启用且版本为 `1.1.0`（DSH 0.4 请勿继续使用仅声明 0.3.x 的 v1.0.0）；刷新页面或重新打开 DSH。若插件显示异常，查看 DSH 插件详情诊断，并确认 `engines.dsh` 与当前 DSH 版本兼容。 |
 | 面板提示“Windows 系统通知已关闭”或测试按钮失败 | 打开 **Windows 设置 → 系统 → 通知**，允许 `DSH Notification`，关闭专注助手/勿扰模式后重试。测试失败时顶部状态也会刷新为真实受限状态。 |
 | 默认音听不到 | 检查系统输出设备、音量与静音；确认音效模式不是「静音模式」；运行一次「发送测试通知」。 |
 | 自定义音效不播放或自动回退 | 确认在「提醒音效」选中自定义、填写的是带盘符的绝对路径、扩展名为 `.wav` 或 `.mp3` 且文件有效；点击 **应用路径**，点 **试听** 检查；把音量调到大于 0%。路径失效或解码失败时会显示“已自动回退到 Windows 默认通知音”。 |
@@ -157,14 +158,14 @@ https://github.com/<GITHUB_OWNER>/DSH-Notification/releases/download/v1.0.0/dsh-
 | 重复或缺失提醒 | 同一会话同一轮只会完成通知一次；子智能体轮次不单独通知；确认提示默认开启且 DSH 确认卡片确实出现。不要在 Plugins 中同时保留目录版与 tarball 版安装。 |
 | 通知服务不可用 / 辅助进程反复退出 | 确认在 Windows 桌面版 DSH 中运行，且 `%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe` 可用；检查安全软件是否拦截。插件会返回错误或回退，不会让 DSH 崩溃。重启 DSH 会重新启动单个常驻 worker。 |
 | 设置损坏或想恢复默认 | 关闭 DSH 后删除数据目录内的 `settings.json`（或改名备份）；下次启动恢复默认设置。损坏文件原本会被自动改名为 `settings.json.corrupt-<时间>.bak`。 |
-| 安装 GitHub / tarball 失败 | 确认 Git 地址固定为完整 40 位 commit SHA（不是分支/标签），并检查网络与代理。Tarball 安装失败时改用本地目录安装。若提示版本不兼容，本插件 v1.0.0 的目标为 DSH Desktop `0.3.0-rc.4`，不要强行忽略兼容检查。 |
+| 安装 GitHub / tarball 失败 | 确认 Git 地址固定为完整 40 位 commit SHA（不是分支/标签），并检查网络与代理。Tarball 安装失败时改用本地目录安装。若提示版本不兼容，v1.1.0 要求 DSH `>=0.3.0-rc.4 <1.0.0-0`（实测至 0.4.0-rc.2）；DSH 1.0+ 暂未声明兼容，不要强行忽略兼容检查。 |
 
 排障信息位于插件数据目录的 `diagnostics.jsonl`（仅结果代码、时间、事件类型与音效模式，不含正文、音频路径或账号信息）。
 
 ## 依赖说明
 
 - **运行时**：无 npm 第三方依赖。Host 仅使用 Node 内置模块；Windows 通知与音频使用系统自带的 Windows PowerShell 5.1、WinRT `Windows.UI.Notifications` 与 WPF `System.Windows.Media.MediaPlayer`。
-- **DSH 兼容范围**：`engines.dsh: "^0.3.0-rc.4"`，基于已安装的 0.3.0-rc.4 源码与在线运行时 API 构建。
+- **DSH 兼容范围**：`engines.dsh: ">=0.3.0-rc.4 <1.0.0-0"`。v1.1.0 基于 DSH 0.4.0-rc.2 的真实升级指南、实时事件/服务/槽位契约与安装运行验证；v1.0.0 已完成 0.3.0-rc.4 实机验证，核心事件、槽位与 HTTP 载体在 0.4 中未发生破坏性变更。允许后续 0.x 加载，但未来版本仍应在升级后重跑兼容测试。
 - **开发/维护**：Node.js 22.19+（本机 Node 24）；仅重建图片副本时需要 Python + Pillow（`tools/build-assets.py`，运行插件不需要）。测试使用 Node 内置 `node:test`。
 
 ## 从源码运行与测试
@@ -187,12 +188,12 @@ npm run build
 正式构建会验证 Host ESM、预构建 Client、`cordis.patch.yml`、角色 PNG、音效引用接口、Windows helper 语法和包清单，再调用 `npm pack` 产出：
 
 ```text
-dist/dsh-notification-1.0.0.tgz
+dist/dsh-notification-1.1.0.tgz
 dist/SHA256SUMS.txt
 dist/build-manifest.json
 ```
 
-`dist/` 是本地构建产物目录，不提交到 Git；GitHub Release 上传 `dist/dsh-notification-1.0.0.tgz`。v1.0.0 本机的实际哈希见 [TEST_REPORT.md](TEST_REPORT.md)。
+`dist/` 是本地构建产物目录，不提交到 Git；GitHub Release 上传 `dist/dsh-notification-1.1.0.tgz`。最终压缩包的准确大小与 SHA-256 由未提交的 `dist/SHA256SUMS.txt` 和 `dist/build-manifest.json` 记录；它们必须在全部发布文档定稿后重新构建得出，不能用中间构建的哈希代替。
 
 ## 许可证
 
@@ -200,17 +201,20 @@ dist/build-manifest.json
 
 ## GitHub 发布状态
 
-发布流程与 Release 说明见 [DEVELOPMENT.md](DEVELOPMENT.md) 的「发布」一节及 [docs/RELEASE_NOTES_v1.0.0.md](docs/RELEASE_NOTES_v1.0.0.md)。本机 `gh` 不存在、GitHub CLI 认证不可用，因此**没有创建公开仓库、没有推送、没有创建远程 Release 或生成可访问的 Release URL**；项目保留正式构建产物与本地 Git 提交/tag 作为可直接发布状态。认证可用后，由仓库所有者执行：
+仓库已托管在 GitHub：`https://github.com/EmeryMerritt/DSH-Notification`（公开仓库）。v1.0.0 已有 Release：`https://github.com/EmeryMerritt/DSH-Notification/releases/tag/v1.0.0`。v1.1.0 的发布说明见 [docs/RELEASE_NOTES_v1.1.0.md](docs/RELEASE_NOTES_v1.1.0.md)，发布流程见 [DEVELOPMENT.md](DEVELOPMENT.md) 的「发布」一节。
+
+v1.1.0 源码提交与 tag 状态以本 README 的「版本与提交」为准。二进制 Release 附件需由具备 GitHub 认证的维护者执行（本机 `gh` 不可用时不会伪造上传成功）：
 
 ```powershell
-gh repo create <GITHUB_OWNER>/DSH-Notification --public --source . --remote origin --push
-git push origin v1.0.0
-gh release create v1.0.0 dist/dsh-notification-1.0.0.tgz --title "DSH Notification v1.0.0" --notes-file docs/RELEASE_NOTES_v1.0.0.md
+git push origin main
+git push origin v1.1.0
+gh release create v1.1.0 dist/dsh-notification-1.1.0.tgz --title "DSH Notification v1.1.0" --notes-file docs/RELEASE_NOTES_v1.1.0.md
 ```
 
 ## 版本与提交
 
-- 版本：`1.0.0`（`package.json` / `CHANGELOG.md` / Git tag `v1.0.0`）。
-- GitHub 固定提交安装所引用的完整提交 SHA：`fcb1ec7e9cb33cc064ca6baf8983b358a77afca7`。
+- 版本：`1.1.0`（`package.json` / `CHANGELOG.md` / Git tag `v1.1.0`）。
+- v1.1.0 GitHub 固定提交安装所引用的完整提交 SHA：`<V1_1_0_COMMIT_SHA>`。
+- v1.0.0 历史运行时提交（仅适用于 0.3.x）：`fcb1ec7e9cb33cc064ca6baf8983b358a77afca7`。
 
-> `<GITHUB_OWNER>` 在真正完成 GitHub 发布时由仓库所有者替换为实际账号；在未认证的构建环境中不会伪造一个可点击但不存在的 Release 链接。
+> `<V1_1_0_COMMIT_SHA>` 将在 v1.1.0 运行时提交生成后替换为真实 40 位 commit SHA。

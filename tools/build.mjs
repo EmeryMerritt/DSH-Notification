@@ -18,8 +18,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 import vm from 'node:vm'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const expectedVersion = '1.0.0'
-const expectedDsh = '^0.3.0-rc.4'
+const expectedVersion = '1.1.0'
+const expectedDsh = '>=0.3.0-rc.4 <1.0.0-0'
 const originalFishSha256 = 'b9118623808e62cde81ecd52fcb1b4156ef9b892a731c70433c66cc6098875c6'
 const checks = []
 

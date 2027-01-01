@@ -1,5 +1,22 @@
 # Changelog
 
+## 1.1.0 — 2027-01-01
+
+- **DSH Desktop 0.4.0-rc.2 compatibility**: widened `engines.dsh` from
+  `^0.3.0-rc.4` to `>=0.3.0-rc.4 <1.0.0-0`, covering DSH 0.3.0-rc.4 and all
+  later 0.x releases/pre-releases while leaving the unverified 1.0+ line out.
+- Verified against the installed DSH 0.4.0-rc.2 runtime: `session/event`
+  (`turn/end.completed`), `approval/request`, `user-questions/request`,
+  `webServer.register`, and the sidebar/main/plugin-row Client slots remain
+  compatible; no runtime API migration was required.
+- Audited the installed DSH upgrade guides from 0.3.0-rc.4 through
+  0.4.0-alpha.3: the only relevant Cordis change (listener options must be an
+  `EventOptions` object) was already satisfied; unrelated guides do not touch
+  this plugin's surfaces.
+- Version markers, build verification, tests, package metadata, README,
+  release notes and tarball updated to 1.1.0. Existing settings and audio
+  references remain in the same data directory and format.
+
 ## 1.0.0 — 2026-12-22
 
 - Initial public-ready release for DSH Desktop 0.3.0-rc.4.

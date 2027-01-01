@@ -1,6 +1,8 @@
 # DSH Notification 开发说明
 
-## 1. 基线与环境核实（2026-12-22）
+> 第 1–7 节保留 v1.0.0 的原始架构与 2026-12-22 开发基线；**v1.1.0 对 DSH 0.4.0-rc.2 的兼容升级、兼容策略和当前发布流程见第 8–9 节**。历史基线中的版本号不代表当前 `engines.dsh`。
+
+## 1. 基线与环境核实（2026-12-22，v1.0.0 初始基线）
 
 | 项目 | 实际检查结果 |
 | --- | --- |
@@ -216,33 +218,70 @@ node test/pack-check.mjs
 
 ## 8. 发布
 
-1. 运行单元测试、原生集成测试和正式构建：`node --test test/*.test.mjs`、`node test/native.integration.mjs`、`npm run build`。构建脚本会执行清单/入口/预构建 Client/patch/PNG/音频接口/PowerShell helper 验证、`test/pack-check.mjs`、`npm pack` 与解包烟测。
+当前发布版本为 **v1.1.0**。v1.0.0 的产物、提交、tag 与 Release 作为历史保留；以后发版沿用以下步骤并替换版本号。
+
+1. 运行单元测试、Cordis 运行时兼容集成、正式构建；若改动 Windows helper/音频层，再运行原生集成测试：
+
+   ```powershell
+   node --test test/*.test.mjs
+   $env:ELECTRON_RUN_AS_NODE = '1'
+   & $env:DSH_NODE_EXECUTABLE test/cordis.integration.mjs
+   node test/native.integration.mjs
+   npm run build
+   ```
+
+   构建脚本会执行清单/入口/预构建 Client/patch/PNG/音频接口/PowerShell helper 验证、`test/pack-check.mjs`、`npm pack` 与解包烟测，必须输出 `BUILD PASS — 12 verification groups`。
 2. 确认没有 `*.wav` / `*.mp3` / `data/` / 密钥 / 个人用户名路径进入 `git status`。
 3. 正式产物输出到不提交 Git 的 `dist/`：
 
    ```powershell
    npm run build
-   # dist/dsh-notification-1.0.0.tgz
+   # dist/dsh-notification-1.1.0.tgz
    # dist/SHA256SUMS.txt
    # dist/build-manifest.json
+   Copy-Item docs/RELEASE_NOTES_v1.1.0.md dist/RELEASE_NOTES_v1.1.0.md
    ```
 
-4. 提交并创建本地 tag（若尚无仓库先 `git init -b main`）：
+   最终压缩包大小与 SHA-256 由 `dist/SHA256SUMS.txt` 记录；更新 README/发布说明后必须重新构建，不把中间构建的哈希当成最终产物。
+4. 提交并创建 annotated tag。已有仓库的远程为 `https://github.com/EmeryMerritt/DSH-Notification.git`：
 
    ```powershell
    git add .
-   git commit -m "release: DSH Notification v1.0.0 packaging"
-   git tag -a v1.0.0 -m "DSH Notification v1.0.0"
+   git commit -m "release: DSH Notification v1.1.0"
+   git tag -a v1.1.0 -m "DSH Notification v1.1.0"
    ```
 
-5. 如 `gh auth status` 已认证，按实际 GitHub 所有者创建公开仓库并上传 Release 附件：
+5. 推送到现有 GitHub 仓库；如 `gh auth status` 已认证且需要创建 Release，再上传附件：
 
    ```powershell
-   gh repo create <GITHUB_OWNER>/DSH-Notification --public --source . --remote origin --push
-   git push origin v1.0.0
-   gh release create v1.0.0 dist/dsh-notification-1.0.0.tgz --title "DSH Notification v1.0.0" --notes-file docs/RELEASE_NOTES_v1.0.0.md
+   git push origin main
+   git push origin v1.1.0
+   gh release create v1.1.0 dist/dsh-notification-1.1.0.tgz --title "DSH Notification v1.1.0" --notes-file docs/RELEASE_NOTES_v1.1.0.md
    ```
 
-   若 `gh` 不存在/未登录，不创建远程、不编造地址；本地仓库保持可直接发布。v1.0.0 的本机状态记录在 [TEST_REPORT.md](TEST_REPORT.md)。
+   若 `gh` 不存在/未登录，可由已认证维护者通过 GitHub 网页或 API 创建 Release 并上传同一个 `.tgz`；不得伪造 Release URL 或上传成功。推送/Release 的实际状态记录在本次发布结果与 [TEST_REPORT.md](TEST_REPORT.md)。
 
-版本兼容范围由 `package.json#engines.dsh` 的 `^0.3.0-rc.4` 决定，与安装时的运行版本核对。后续若升级 DSH，应重新用 `cordis_inspect` 查看事件模式和槽位、重跑原生与实机验证，并更新兼容范围。
+版本兼容范围由 `package.json#engines.dsh` 决定，安装时由 DSH 按 `includePrerelease` 语义与运行版本核对。
+
+## 9. v1.1.0 兼容性更新与后续策略（DSH 0.4.0-rc.2）
+
+### 9.1 本次修改
+
+- `package.json#engines.dsh` 从 `^0.3.0-rc.4` 扩大为 **`>=0.3.0-rc.4 <1.0.0-0`**，`version` 与常量/构建/测试期望更新为 `1.1.0`。下界保留对 0.3.0-rc.4 的支持；上界 `<1.0.0-0` 接受此前的所有 0.x 稳定版和预发布版，但不声明未验证的 1.0+。
+- 运行时事件适配、设置格式、音效接口、Windows helper 与美术资源均未改变；这是版本声明与验证更新，不是功能重写。
+- 依据见 [docs/API_VERIFICATION.md](docs/API_VERIFICATION.md) 的「v1.1.0 在 DSH 0.4.0-rc.2 的重新验证」，实机结果见 [TEST_REPORT.md](TEST_REPORT.md) 第 9 节。
+
+### 9.2 为什么可以放宽到后续 0.x
+
+- DSH 0.4.0-rc.2 实时的 `session/event`、`approval/request`、`user-questions/request`、`webServer.register` 与三个 Client 槽位契约都与本插件使用方式兼容；0.4 的 Cordis `EventOptions` 变更已被本插件既有写法满足。
+- v1.1.0 在真实 DSH 0.4.0-rc.2 Desktop 中经插件管理器安装成功，worker 从 profile 安装副本启动，真实轮次产生通知并播放自定义音效；同类证据支持插件在 0.3.0-rc.4 至 0.4.0-rc.2 之间继续使用。
+- **声明允许加载不等于逐版本实测**。后续 0.x 仍可能改变事件、槽位或路由；遇到新 DSH 版本应重新运行下列检查，并在需要时修复或收窄/调整范围，而不是把本次范围视为永久保证。
+
+### 9.3 未来 DSH 版本兼容回归清单
+
+1. 用 `cordis_inspect Runtime.getVersion` 读取实际运行版本；阅读安装内 `docs/upgrade-guide` 从上次验证版本到目标版本的索引与相关指南。
+2. 实时核对 `session/event`（特别是 `turn/end` 原因）、`approval/request`、`user-questions/request`、`webServer.register`，以及 `sidebar.panellist`、`main`、`plugins.row.config` 槽位。
+3. 在 `test/cordis.integration.mjs` 中维护接受/拒绝样例，使用安装自带的 `semver` 和 `includePrerelease: true` 验证；更新 `tools/build.mjs` 与 `test/pack-check.mjs` 中对范围的期望。
+4. 运行 20 项单元测试、Cordis 集成、可选的 Windows 原生集成与 `npm run build`。
+5. 通过插件管理器安装新的 `.tgz`，确认安装副本版本、worker 路径和槽位活跃；用真实结束轮次核对 `diagnostics.jsonl` 与 Windows 通知平台记录，保留用户原有设置/音频引用。
+6. 更新版本号、CHANGELOG、Release Notes、README 的实测版本与兼容说明；只有完成检查的调用面才应扩大范围。读取/写入用户配置时必须继续避免覆盖真实设置或诊断。

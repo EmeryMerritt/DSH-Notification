@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ROUTE_PREFIX } from '../src/constants.js'
+import { ROUTE_PREFIX, VERSION } from '../src/constants.js'
 import { SettingsManager } from '../src/host/settings-manager.js'
 import { createApiHandler } from '../src/host/http-api.js'
 import { makeTempDir, removeTempDir } from './helpers.mjs'
@@ -77,7 +77,7 @@ test('authenticated API carrier: state, persistence, preview/test, assets, and r
     const initial = await jsonRequest('/state')
     assert.equal(initial.status, 200)
     assert.equal(initial.payload.ok, true)
-    assert.equal(initial.payload.version, '1.0.0')
+    assert.equal(initial.payload.version, VERSION)
     assert.equal(initial.payload.config.enabled, true)
     assert.equal(initial.payload.config.volume, 70)
     assert.equal(initial.payload.runtime.notificationPermission, 'enabled')
